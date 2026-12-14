@@ -67,6 +67,7 @@ import org.spotube.spotube.modules.tutorial.PluginTutorialOverlay
 import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.IconsaxCd
 import org.spotube.spotube.resources.iconsax.IconsaxDirectboxReceive
+import org.spotube.spotube.resources.iconsax.IconsaxHeart
 import org.spotube.spotube.resources.iconsax.IconsaxHome
 import org.spotube.spotube.resources.iconsax.IconsaxMirrorScreenRegular
 import org.spotube.spotube.resources.iconsax.IconsaxMusicDashboard
@@ -89,6 +90,7 @@ import spotube.composeapp.generated.resources.library_tab_downloads
 import spotube.composeapp.generated.resources.library_tab_local_tracks
 import spotube.composeapp.generated.resources.library_tab_playlists
 import spotube.composeapp.generated.resources.library_toolbar_compact_title
+import spotube.composeapp.generated.resources.media_liked_tracks
 import spotube.composeapp.generated.resources.nav_devices
 import spotube.composeapp.generated.resources.nav_group_connect
 import spotube.composeapp.generated.resources.nav_group_on_device
@@ -116,6 +118,11 @@ val sidebarTabs = tabs + listOf(
     NavigationItem.Group(
         Res.string.library_toolbar_compact_title,
         items = listOf(
+            NavigationItem.Tab<LibraryTab>(
+                Res.string.media_liked_tracks,
+                Iconsax.IconsaxHeart,
+                Routes.SavedTracks
+            ),
             NavigationItem.Tab(
                 Res.string.library_tab_playlists,
                 Iconsax.IconsaxMusicDashboard,

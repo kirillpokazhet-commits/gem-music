@@ -28,6 +28,8 @@ import androidx.compose.foundation.shape.CircleShape
 import org.spotube.spotube.core.ui.theming.AppTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.spotube.spotube.core.audioplayer.AudioPlayerQueue
 import org.spotube.spotube.core.audioplayer.QueueEntry
@@ -46,6 +48,8 @@ import spotube.composeapp.generated.resources.player_unlike_content_description
 fun PlayerHeartButton(
     audioPlayerQueue: AudioPlayerQueue,
     savedTracksViewModel: SavedTracksViewModel,
+    modifier: Modifier = Modifier,
+    iconSize: Dp? = null,
     nowPlaying: NowPlayingDisplay = koinInject()) {
     // The track the player shows, which a crossfade's first half keeps on the outgoing one.
     val currentQueueEntry by nowPlaying.entry.collectAsStateWithLifecycle()
@@ -64,12 +68,14 @@ fun PlayerHeartButton(
 
     MillenniumIconButton(
         onClick = { currentTrackId?.let { savedTracksViewModel.toggleSavedTrack(it, isLiked) } },
+        modifier = modifier,
         enabled = isSavedTrackState is SavedState.Success,
         loading = currentTrackId != null && currentTrackId in pendingSavedTrackIds,
-        style = MillenniumIconButtonStyle.Secondary) {
+        style = MillenniumIconButtonStyle.Quiet) {
         AppIcon(
             imageVector = if (isLiked) Iconsax.IconsaxHeart2 else Iconsax.IconsaxHeart,
             contentDescription = stringResource(if (isLiked) Res.string.player_unlike_content_description else Res.string.player_like_content_description),
+            size = iconSize,
             tint = if (isLiked) AppTheme.colors.primary else AppTheme.colors.onSurfaceVariant)
     }
 }

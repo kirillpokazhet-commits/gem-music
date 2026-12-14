@@ -64,7 +64,7 @@ class ThemeRuntimeTest {
 
         settings.userSettings.value = settings.userSettings.value.copy(selectedThemeId = BuiltInThemes.MODERN_ID)
         val modern = withTimeout(10_000) { rt.precompiled.first { it.loaded != null } }
-        assertEquals("Modern", modern.loaded?.name)
+        assertEquals("Gem Music", modern.loaded?.name)
 
         // Changing something the theme doesn't depend on must not produce a new compiled theme.
         settings.userSettings.value = settings.userSettings.value.copy(jamParticipantName = "x")

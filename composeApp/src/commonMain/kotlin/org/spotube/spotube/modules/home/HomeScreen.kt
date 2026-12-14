@@ -26,23 +26,25 @@ import org.spotube.spotube.core.ui.theming.appBackground
 import org.spotube.spotube.core.ui.theming.AppIcon
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
-import org.spotube.millennium.composables.MillenniumButton
-import org.spotube.millennium.composables.MillenniumButtonStyle
-import org.spotube.millennium.theme.MillenniumTheme
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 
 import org.spotube.spotube.core.ui.theming.AppTheme
 import com.composeunstyled.Text
@@ -57,12 +59,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composeunstyled.currentWindowWidthBreakpoint
 import org.spotube.plugin_interfaces.plugin_apis.metadata.browse.MetadataBrowseGenre
@@ -91,19 +94,19 @@ import org.spotube.spotube.modules.support.LocalSupportPrompt
 import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.IconsaxHeart2
 import org.spotube.spotube.resources.iconsax.IconsaxMirroringScreen
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import spotube.composeapp.generated.resources.Res
-import spotube.composeapp.generated.resources.support_button_label
 import spotube.composeapp.generated.resources.devices_title
 import spotube.composeapp.generated.resources.home_title_browse
 import spotube.composeapp.generated.resources.jam_screen_title
+import spotube.composeapp.generated.resources.spotube_logo
+import spotube.composeapp.generated.resources.welcome_app_name
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import org.jetbrains.compose.resources.Font
 import org.spotube.millennium.adaptive.WindowBreakpoints
 import org.spotube.spotube.resources.iconsax.IconsaxMirrorScreenRegular
-import spotube.composeapp.generated.resources.cookie_regular
 
 @Composable
 fun HomeScreen(viewModel: HomeScreenViewModel) {
@@ -157,17 +160,30 @@ fun HomeScreen(viewModel: HomeScreenViewModel) {
             backButton = false,
             title = {
                 if (isSmallScreen) {
-                    Text(
-                        "Spotube",
-                        style = AppTheme.typography.headlineLarge.copy(
-                            fontFamily = FontFamily(
-                                listOf(Font(Res.font.cookie_regular, weight = FontWeight.Normal))
-                            )
-                        ),
-                        color = AppTheme.colors.onSurface
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(Res.drawable.spotube_logo),
+                            contentDescription = null,
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clip(RoundedCornerShape(7.dp))
+                        )
+                        Text(
+                            text = stringResource(Res.string.welcome_app_name),
+                            style = AppTheme.typography.titleLarge.copy(
+                                fontWeight = FontWeight.Bold
+                            ),
+                            color = AppTheme.colors.onSurface
+                        )
+                    }
                 } else {
-                    Text(stringResource(Res.string.home_title_browse))
+                    Text(
+                        stringResource(Res.string.home_title_browse),
+                        style = AppTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
+                    )
                 }
 
             },
@@ -175,20 +191,24 @@ fun HomeScreen(viewModel: HomeScreenViewModel) {
                 if (isSmallScreen) {
                     MillenniumIconButton(
                         onClick = { navigationCommands.navigateTo(Routes.Devices) },
+                        modifier = Modifier.size(44.dp),
                         style = MillenniumIconButtonStyle.Quiet
                     ) {
                         AppIcon(
                             imageVector = Iconsax.IconsaxMirrorScreenRegular,
-                            contentDescription = stringResource(Res.string.devices_title)
+                            contentDescription = stringResource(Res.string.devices_title),
+                            size = 22.dp
                         )
                     }
                     MillenniumIconButton(
                         onClick = { navigationCommands.navigateTo(Routes.Jam) },
+                        modifier = Modifier.size(44.dp),
                         style = MillenniumIconButtonStyle.Quiet
                     ) {
                         AppIcon(
                             imageVector = Iconsax.IconsaxSoundTwotone,
-                            contentDescription = stringResource(Res.string.jam_screen_title)
+                            contentDescription = stringResource(Res.string.jam_screen_title),
+                            size = 22.dp
                         )
                     }
                 }
@@ -407,15 +427,10 @@ private fun HomeSection(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(header.spacing)
     ) {
-        if (!subtitle.isNullOrEmpty()) Text(
-            text = subtitle,
-            style = header.subtitleStyle,
-            modifier = Modifier.padding(horizontal = header.horizontalPadding)
-        )
         Text(
             text = title,
             style = header.titleStyle,
-            modifier = Modifier.padding(horizontal = header.horizontalPadding).offset(y = header.titleOffset)
+            modifier = Modifier.padding(horizontal = header.horizontalPadding)
         )
 
         LazyRow(
@@ -450,18 +465,32 @@ private fun GenreTabs(
         state = rowState,
         modifier = Modifier.dragScrollable(rowState),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(genres) { genre ->
-            MillenniumButton(
-                onClick = { onGenreSelected(genre.id) },
-                style = if (selectedGenreId == genre.id) {
-                    MillenniumButtonStyle.Primary
-                } else {
-                    MillenniumButtonStyle.Secondary
-                }
+            val isSelected = selectedGenreId == genre.id
+            Box(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(
+                        if (isSelected) AppTheme.colors.primary else AppTheme.colors.surfaceContainerHigh
+                    )
+                    .semantics {
+                        role = Role.Button
+                        selected = isSelected
+                    }
+                    .clickable(onClick = { onGenreSelected(genre.id) })
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Text(genre.name)
+                Text(
+                    text = genre.name,
+                    style = AppTheme.typography.labelLarge.copy(
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+                    ),
+                    color = if (isSelected) AppTheme.colors.onPrimary else AppTheme.colors.onSurface,
+                    maxLines = 1
+                )
             }
         }
     }

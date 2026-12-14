@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -51,6 +52,7 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -63,8 +65,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -338,19 +345,14 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
                     viewModel.clearAllRecentSearches()
                     focusManager.clearFocus()
                 },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, top = 12.dp, end = 16.dp, bottom = 8.dp)
             )
         } else {
-            ApplicationMainBar(backButton = false)
-        }
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                if (isExpanded) {
+            ApplicationMainBar(
+                backButton = false,
+                title = {
                     SearchBar(
                         query = state.query,
                         onQueryChange = viewModel::onQueryChange,
@@ -362,10 +364,23 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
                         onClearAllRecentSearches = {
                             viewModel.clearAllRecentSearches()
                             focusManager.clearFocus()
-                        }
+                        },
+                        modifier = Modifier
+                            .widthIn(max = 520.dp)
+                            .fillMaxWidth()
+                            .padding(vertical = 4.dp)
                     )
                 }
-
+            )
+        }
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth()
+            ) {
                 if (state.supportedSearchTypes.isNotEmpty()) {
                     SearchTabs(
                         types = state.supportedSearchTypes,
@@ -528,7 +543,11 @@ private fun SearchBar(
     onQueryChange: (String) -> Unit,
     recentSearchSuggestions: List<String>,
     onRecentSearchClick: (String) -> Unit,
-    onClearAllRecentSearches: () -> Unit
+    onClearAllRecentSearches: () -> Unit,
+    modifier: Modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 16.dp)
+        .padding(bottom = 8.dp)
 ) {
     val hasRecentSearchSuggestions = recentSearchSuggestions.isNotEmpty()
     val searchState = rememberTextFieldState(query)
@@ -556,10 +575,7 @@ private fun SearchBar(
             )
         },
         placeholder = stringResource(Res.string.search_placeholder),
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .padding(bottom = 8.dp),
+        modifier = modifier,
         menuHeader = if (hasRecentSearchSuggestions) {
             {
                 MillenniumListTile(
@@ -601,20 +617,33 @@ private fun SearchTabs(
     LazyRow(
         state = listState,
         modifier = Modifier.fillMaxWidth().dragScrollable(listState),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(6.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(types) { type ->
             val isSelected = selectedType == type
-            MillenniumButton(
-                onClick = { onTabSelected(type) },
-                style = if (isSelected) {
-                    MillenniumButtonStyle.Primary
-                } else {
-                    MillenniumButtonStyle.Secondary
-                }
+            Box(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(
+                        if (isSelected) AppTheme.colors.primary else AppTheme.colors.surfaceContainerHigh
+                    )
+                    .semantics {
+                        role = Role.Button
+                        selected = isSelected
+                    }
+                    .clickable(onClick = { onTabSelected(type) })
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Text(type.tabTitle())
+                Text(
+                    text = type.tabTitle(),
+                    style = AppTheme.typography.labelLarge.copy(
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+                    ),
+                    color = if (isSelected) AppTheme.colors.onPrimary else AppTheme.colors.onSurface,
+                    maxLines = 1
+                )
             }
         }
     }

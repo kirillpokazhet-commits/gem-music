@@ -21,41 +21,28 @@ package org.spotube.spotube.core.ui.component
 import org.spotube.spotube.core.ui.theming.engine.AppComponents
 import org.spotube.spotube.core.ui.theming.engine.AppState
 import org.spotube.spotube.core.ui.theming.engine.AppSlots
-import org.spotube.spotube.core.ui.theming.AppIcon
-import org.spotube.millennium.composables.MillenniumIconButton
-import org.spotube.millennium.composables.MillenniumIconButtonStyle
 import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-
-import org.spotube.spotube.core.ui.theming.AppTheme
 import com.composeunstyled.Text
-import com.composeunstyled.LocalTextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.spotube.spotube.core.audioplayer.AudioPlayerQueue
 import org.spotube.spotube.core.audioplayer.QueueCollectionEntry
 import org.spotube.spotube.core.navigation.NavigationCommands
 import org.spotube.spotube.core.navigation.Routes
-import org.spotube.spotube.resources.iconsax.Iconsax
-import org.spotube.spotube.resources.iconsax.IconsaxAddSquare
-import org.spotube.spotube.resources.iconsax.IconsaxPauseCircle
-import org.spotube.spotube.resources.iconsax.Play
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
 import org.spotube.spotube.core.remote.CollectionPlaybackKey
@@ -67,10 +54,6 @@ import spotube.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import org.spotube.spotube.core.ui.component.cards.PlayableListTile
 import org.spotube.spotube.core.ui.component.cards.MediaCardSurface
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.input.InputMode
-import androidx.compose.ui.platform.LocalInputModeManager
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -121,8 +104,6 @@ fun LikedTracksCard(
         )
         return
     }
-    val touchInput = LocalInputModeManager.current.inputMode == InputMode.Touch
-
     val sharedTransitionScope = LocalSharedTransitionScope.current
     val animatedVisibilityScope = LocalAnimatedVisibilityScope.current
     val artworkLook = AppComponents.slot(AppSlots.MediaCardArtwork)[AppState.Default]
@@ -131,10 +112,10 @@ fun LikedTracksCard(
     MediaCardSurface(
         modifier = modifier,
         onClick = { navigationCommands.navigateTo(Routes.SavedTracks) }
-    ) { isHovered ->
+    ) { _ ->
         Column(modifier = Modifier.fillMaxWidth()) {
             Box(modifier = Modifier.fillMaxWidth()) {
-                androidx.compose.foundation.Image(
+                Image(
                     painter = painterResource(Res.drawable.liked_tracks),
                     contentDescription = title,
                     modifier = Modifier
@@ -148,47 +129,6 @@ fun LikedTracksCard(
                         ),
                     contentScale = ContentScale.Crop
                 )
-
-                Box(
-                    modifier = Modifier.fillMaxWidth().aspectRatio(1f).padding(artworkLook.actionPadding),
-                    contentAlignment = Alignment.BottomEnd
-                ) {
-                    if (isHovered || touchInput || isPlaying || playLoading || addToQueueLoading) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            modifier = Modifier.padding(4.dp)
-                        ) {
-                            MillenniumIconButton(
-                                onClick = onAddToQueue,
-                                loading = addToQueueLoading,
-                                modifier = Modifier.size(30.dp),
-                                style = MillenniumIconButtonStyle.Secondary
-                            ) {
-                                AppIcon(
-                                    imageVector = Iconsax.IconsaxAddSquare,
-                                    contentDescription = stringResource(Res.string.player_add_to_queue_content_description),
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(artworkLook.actionSpacing))
-                            MillenniumIconButton(
-                                onClick = onPlay,
-                                loading = playLoading,
-                                modifier = Modifier.size(30.dp),
-                                style = MillenniumIconButtonStyle.Primary
-                            ) {
-                                AppIcon(
-                                    imageVector = if (isPlaying) {
-                                        Iconsax.IconsaxPauseCircle
-                                    } else Iconsax.Play,
-                                    contentDescription = stringResource(Res.string.player_play_content_description),
-                                    modifier = Modifier.size(16.dp),
-                                    tint = LocalTextStyle.current.color
-                                )
-                            }
-                        }
-                    }
-                }
             }
             Column(
                 modifier = Modifier.fillMaxWidth().padding(infoLook.padding)

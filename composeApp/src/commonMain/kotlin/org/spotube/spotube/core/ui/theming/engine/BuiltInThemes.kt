@@ -90,7 +90,7 @@ internal const val MODERN_JSON = """
         { "value": "violet", "label": "Violet",   "color": "#7c3aed" }
       ]
     },
-    "radius": { "type": "number", "label": "Corner radius", "default": 8, "min": 0, "max": 16, "step": 1 },
+    "radius": { "type": "number", "label": "Corner radius", "default": 10, "min": 0, "max": 16, "step": 1 },
     "density": {
       "type": "enum", "label": "Density", "default": "comfortable",
       "options": [
@@ -115,10 +115,12 @@ internal const val MODERN_JSON = """
     "rowPadV": { "type": "number", "value": ["match", "{params.density}", { "compact": 6, "comfortable": 10, "spacious": 14 }] },
     "bg":        { "type": "color", "value": { "light": "#ffffff", "dark": "#0f0f11" } },
     "panelBg":   { "type": "color", "value": { "light": "#f8f8fa", "dark": "#141417" } },
+    "surfaceBg": { "type": "color", "value": { "light": "#f3f3f6", "dark": "#1a1a1f" } },
     "fg":        { "type": "color", "value": { "light": "#09090b", "dark": "#f5f5f7" } },
     "muted":     { "type": "color", "value": { "light": "#f4f4f5", "dark": "#222227" } },
     "mutedFg":   { "type": "color", "value": { "light": "#71717a", "dark": "#9696a0" } },
     "border":    { "type": "color", "value": { "light": "#e4e4e7", "dark": "#26262d" } },
+    "subtleBorder": { "type": "color", "value": { "light": "#00000014", "dark": "#ffffff12" } },
     "primary":   { "type": "color", "value": ["match", "{params.accent}", {
       "gem":    { "light": "#e11d48", "dark": "#fa2d56" },
       "zinc":   { "light": "#18181b", "dark": "#fafafa" },
@@ -145,7 +147,7 @@ internal const val MODERN_JSON = """
   "tokens": {
     "color": {
       "background": "{vars.bg}", "surface": "{vars.bg}", "inset": "{vars.muted}",
-      "raised": { "light": "#ffffff", "dark": "#18181b" },
+      "raised": { "light": "#f3f3f6", "dark": "#1b1b20" },
       "text": "{vars.fg}", "muted": "{vars.mutedFg}", "border": "{vars.border}", "highlight": "{vars.none}",
       "accent": "{vars.primary}", "accentTop": "{vars.primary}", "accentBottom": "{vars.primary}", "onAccent": "{vars.primaryFg}",
       "success": { "light": "#16a34a", "dark": "#22c55e" }, "danger": { "light": "#dc2626", "dark": "#ef4444" },
@@ -176,7 +178,7 @@ internal const val MODERN_JSON = """
           "states": { "hovered": { "background": "{vars.primaryHover}" }, "pressed": { "background": "{vars.primaryHover}" }, "focused": { "borderColor": "{vars.ring}" } }
         },
         "secondary": {
-          "base": { "background": "{vars.bg}", "foreground": "{vars.fg}", "borderWidth": 1, "borderColor": "{vars.border}" },
+          "base": { "background": "{vars.surfaceBg}", "foreground": "{vars.fg}", "borderWidth": 0, "borderColor": "{vars.none}" },
           "states": { "hovered": { "background": "{vars.muted}" }, "pressed": { "background": "{vars.muted}" }, "focused": { "borderColor": "{vars.ring}", "borderWidth": 2 } }
         },
         "quiet": {
@@ -192,13 +194,13 @@ internal const val MODERN_JSON = """
 
     "iconButton": {
       "base": {
-        "orb": false, "borderWidth": 0, "shadows": ["{vars.none}"], "shadowElevation": 0, "iconSize": 16,
+        "orb": false, "borderWidth": 0, "shadows": ["{vars.none}"], "shadowElevation": 0, "iconSize": 20,
         "interactionOverlay": "{vars.none}", "interactionRim": "{vars.none}", "motion": { "hoverScale": 1, "pressedScale": 1 }
       },
       "states": { "focused": { "borderWidth": 2, "borderColor": "{vars.ring}" }, "disabled": { "alpha": 0.5 } },
       "variants": {
-        "primary":   { "base": { "background": "{vars.primary}", "foreground": "{vars.primaryFg}" }, "states": { "hovered": { "background": "{vars.primaryHover}" } } },
-        "secondary": { "base": { "background": "{vars.bg}", "foreground": "{vars.fg}", "borderWidth": 1, "borderColor": "{vars.border}" }, "states": { "hovered": { "background": "{vars.muted}" } } },
+        "primary":   { "base": { "background": "{vars.primary}", "foreground": "{vars.primaryFg}", "shape": "pill" }, "states": { "hovered": { "background": "{vars.primaryHover}" } } },
+        "secondary": { "base": { "background": "{vars.surfaceBg}", "foreground": "{vars.fg}", "borderWidth": 0, "borderColor": "{vars.none}" }, "states": { "hovered": { "background": "{vars.muted}" } } },
         "quiet":     { "base": { "background": "{vars.none}", "foreground": "{vars.fg}" }, "states": { "hovered": { "background": "{vars.muted}" } } },
         "danger":    { "base": { "background": "{vars.destructive}", "foreground": "{vars.destructiveFg}" }, "states": { "hovered": { "background": "{vars.destructiveHover}" } } }
       }
@@ -229,9 +231,10 @@ internal const val MODERN_JSON = """
     "slider": {
       "base": {
         "trackBackground": "{vars.muted}", "trackBorderColor": "{vars.none}", "trackInsetShadeColor": "{vars.none}", "trackShape": "pill",
+        "trackHeight": 4, "thumbSize": 12, "activeThumbSize": 16, "touchTargetHeight": 32,
         "trackInnerGlowColor": "{vars.none}", "trackBottomRimColor": null,
         "activeTrackBackground": "{vars.primary}", "activeTrackShape": "pill", "activeTrackGlowColor": "{vars.none}",
-        "thumbBackground": "{vars.bg}", "thumbBorderColor": "{vars.primary}", "thumbBorderWidth": 2, "thumbShape": "pill",
+        "thumbBackground": "{vars.primary}", "thumbBorderColor": "{vars.none}", "thumbBorderWidth": 0, "thumbShape": "pill",
         "thumbGlowColor": "{vars.none}", "thumbBottomRimColor": null, "thumbElevation": 0,
         "trackInteractionOverlay": "{vars.none}", "thumbInteractionOverlay": "{vars.none}"
       },
@@ -240,7 +243,7 @@ internal const val MODERN_JSON = """
 
     "progress": {
       "base": {
-        "shape": "pill", "height": 8, "trackBackground": "{vars.muted}", "borderColor": "{vars.none}", "borderWidth": 0,
+        "shape": "pill", "height": 4, "trackBackground": "{vars.muted}", "borderColor": "{vars.none}", "borderWidth": 0,
         "progressBackground": "{vars.primary}", "progressShape": "pill", "progressInnerGlowColor": "{vars.none}", "progressBottomRimColor": null,
         "trackBottomRimColor": null
       }
@@ -257,8 +260,8 @@ internal const val MODERN_JSON = """
 
     "card": {
       "base": {
-        "shape": "{vars.rXl}", "background": "{vars.bg}", "borderColor": "{vars.border}", "borderWidth": 1,
-        "shadowElevation": 1, "shadowColor": "{vars.shadow}", "insetShadeColor": "{vars.none}", "interactionOverlay": "{vars.none}"
+        "shape": "{vars.rXl}", "background": "{vars.panelBg}", "borderColor": "{vars.subtleBorder}", "borderWidth": 1,
+        "shadowElevation": 0, "shadowColor": "{vars.shadow}", "insetShadeColor": "{vars.none}", "interactionOverlay": "{vars.none}"
       }
     },
 
@@ -276,9 +279,9 @@ internal const val MODERN_JSON = """
       }
     },
 
-    "icon": { "base": { "size": 16 } },
+    "icon": { "base": { "size": 20 } },
 
-    "separator": { "base": { "color": "{vars.border}", "highlightColor": "{vars.none}", "thickness": 1 } },
+    "separator": { "base": { "color": "{vars.subtleBorder}", "highlightColor": "{vars.none}", "thickness": 1 } },
 
     "dialog": {
       "base": {
@@ -447,28 +450,28 @@ internal const val MODERN_JSON = """
       "base": { "background": "{vars.bg}", "foreground": "{vars.fg}", "borderColor": "{vars.border}", "borderWidth": 1, "shape": "{vars.r}", "shadowElevation": 8, "shadowColor": "{vars.shadow}" }
     },
 
-    "topAppBar": { "base": { "background": "{vars.bg}", "separatorColor": "{vars.border}" } },
+    "topAppBar": { "base": { "background": "{vars.bg}", "separatorColor": "{vars.none}" } },
 
     "bottomNavigationBar": {
       "variants": {
         "main": {
           "base": {
             "background": "{vars.panelBg}", "foreground": "{vars.fg}", "shape": "rect", "borderWidth": 0, "shadowElevation": 0,
-            "minimumHeight": 64, "contentPadding": [8, 6], "itemSpacing": 4,
-            "overlayBrush": ["linear", 180, ["{vars.border}", 0], ["{vars.border}", 0.02], ["#00000000", 0.02], ["#00000000", 1]]
+            "minimumHeight": 62, "contentPadding": [8, 6], "itemSpacing": 4,
+            "overlayBrush": ["linear", 180, ["{vars.subtleBorder}", 0], ["{vars.subtleBorder}", 0.015], ["#00000000", 0.015], ["#00000000", 1]]
           }
         },
         "item": {
           "base": {
-            "background": "{vars.none}", "foreground": "{vars.mutedFg}", "shape": "{vars.r}", "minimumHeight": 52, "iconSize": 20, "borderWidth": 0, "borderColor": "{vars.none}",
+            "background": "{vars.none}", "foreground": "{vars.mutedFg}", "shape": "{vars.r}", "minimumHeight": 50, "iconSize": 24, "borderWidth": 0, "borderColor": "{vars.none}",
             "shadowElevation": 0, "innerGlowColor": "{vars.none}", "bottomRimColor": null, "orbColor": null, "overlayBrush": "{vars.none}",
-            "hoverScale": 1, "pressedScale": 1, "labelStyle": { "fontSize": 12, "fontWeight": 500 }
+            "hoverScale": 1, "pressedScale": 1, "labelStyle": { "fontSize": 11, "fontWeight": 500 }
           },
           "states": {
-            "hovered":  { "background": "{vars.muted}", "foreground": "{vars.fg}" },
-            "pressed":  { "background": "{vars.muted}", "foreground": "{vars.fg}" },
-            "focused":  { "background": "{vars.muted}", "foreground": "{vars.fg}", "borderWidth": 2, "borderColor": "{vars.ring}" },
-            "selected": { "background": "{vars.accentTint}", "foreground": "{vars.primary}", "labelStyle": { "fontWeight": 700 } },
+            "hovered":  { "background": "{vars.wash}", "foreground": "{vars.fg}" },
+            "pressed":  { "background": "{vars.wash}", "foreground": "{vars.fg}" },
+            "focused":  { "background": "{vars.wash}", "foreground": "{vars.fg}", "borderWidth": 2, "borderColor": "{vars.ring}" },
+            "selected": { "background": "{vars.none}", "foreground": "{vars.primary}", "labelStyle": { "fontWeight": 600 } },
             "disabled": { "alpha": 0.5 }
           }
         }
@@ -480,21 +483,21 @@ internal const val MODERN_JSON = """
         "root": {
           "base": {
             "background": "{vars.panelBg}", "foreground": "{vars.fg}", "shape": "rect", "borderWidth": 0, "shadowElevation": 0,
-            "overlayBrush": ["linear", 90, ["#00000000", 0], ["#00000000", 0.995], ["{vars.border}", 0.995], ["{vars.border}", 1]]
+            "overlayBrush": "{vars.none}"
           }
         },
         "header": { "base": { "background": "{vars.none}", "dividerColor": "{vars.none}", "dividerWidth": 0, "dividerHighlightColor": "{vars.none}" } },
-        "footer": { "base": { "background": "{vars.none}", "dividerColor": "{vars.border}", "dividerWidth": 1, "dividerHighlightColor": "{vars.none}" } },
+        "footer": { "base": { "background": "{vars.none}", "dividerColor": "{vars.subtleBorder}", "dividerWidth": 1, "dividerHighlightColor": "{vars.none}" } },
         "group": {
           "base": {
             "labelForeground": "{vars.mutedFg}", "labelHoveredBackground": "{vars.muted}", "labelFocusedBackground": "{vars.muted}", "labelPressedBackground": "{vars.muted}",
             "labelBorderColor": "{vars.none}", "labelBorderWidth": 0, "labelInnerGlowColor": "{vars.none}", "labelShape": "{vars.r}", "labelOverlayBrush": "{vars.none}",
-            "separatorBrush": "{vars.border}"
+            "separatorBrush": "{vars.subtleBorder}"
           }
         },
         "item": {
           "base": {
-            "background": "{vars.none}", "foreground": "{vars.fg}", "iconTint": "{vars.mutedFg}", "iconSize": 16, "shape": "{vars.r}", "borderWidth": 0, "borderColor": "{vars.none}",
+            "background": "{vars.none}", "foreground": "{vars.fg}", "iconTint": "{vars.mutedFg}", "iconSize": 20, "minimumHeight": 38, "shape": "{vars.r}", "borderWidth": 0, "borderColor": "{vars.none}",
             "shadowElevation": 0, "innerGlowColor": "{vars.none}", "bottomRimColor": null, "orbColor": null, "overlayBrush": "{vars.none}",
             "hoverScale": 1, "pressedScale": 1, "hoverBackground": "{vars.muted}", "focusBackground": "{vars.muted}", "pressedBackground": "{vars.muted}",
             "selectedBackground": "{vars.accentTint}", "selectedIndicatorColor": "{vars.none}", "selectedIndicatorBrush": "{vars.none}", "selectedIndicatorWidth": 0
@@ -512,21 +515,21 @@ internal const val MODERN_JSON = """
     "mediaCard": {
       "variants": {
         "root": {
-          "base": { "shape": "{vars.rLg}", "borderWidth": 1 },
+          "base": { "shape": "{vars.rLg}", "borderWidth": 0 },
           "states": {
-            "hovered": { "highlightBackground": ["gradient", "{vars.wash}", "{vars.wash}"], "borderColor": "{vars.border}", "shadowElevation": 0, "innerGlowColor": "{vars.none}" },
-            "pressed": { "highlightBackground": ["gradient", "{vars.wash}", "{vars.wash}"], "borderColor": "{vars.border}", "shadowElevation": 0, "innerGlowColor": "{vars.none}", "scale": 1 },
+            "hovered": { "highlightBackground": ["gradient", "{vars.wash}", "{vars.wash}"], "borderColor": "{vars.none}", "borderWidth": 0, "shadowElevation": 0, "innerGlowColor": "{vars.none}" },
+            "pressed": { "highlightBackground": ["gradient", "{vars.wash}", "{vars.wash}"], "borderColor": "{vars.none}", "borderWidth": 0, "shadowElevation": 0, "innerGlowColor": "{vars.none}", "scale": 0.98 },
             "focused": { "highlightBackground": ["gradient", "{vars.wash}", "{vars.wash}"], "borderColor": "{vars.ring}", "borderWidth": 2, "shadowElevation": 0, "innerGlowColor": "{vars.none}" },
             "error":   { "background": ["alpha", "{vars.destructive}", 0.12] }
           }
         },
-        "artwork": { "base": { "shape": "{vars.r}" } },
-        "info": { "base": { "titleStyle": { "fontSize": 14, "fontWeight": 500 } } }
+        "artwork": { "base": { "shape": "{vars.rLg}" } },
+        "info": { "base": { "padding": [2, 8, 2, 4], "spacing": 3, "titleStyle": { "fontSize": 14, "fontWeight": 600 }, "subtitleStyle": { "fontSize": 12, "color": "{vars.mutedFg}" } } }
       }
     },
 
     "mediaListTile": {
-      "base": { "shape": "{vars.r}" },
+      "base": { "shape": "{vars.r}", "borderColor": "{vars.none}", "borderWidth": 0 },
       "states": {
         "hovered":  { "background": ["gradient", "{vars.wash}", "{vars.wash}"] },
         "pressed":  { "background": ["gradient", "{vars.wash}", "{vars.wash}"] },
@@ -534,29 +537,44 @@ internal const val MODERN_JSON = """
       }
     },
 
-    "mediaArtwork": { "base": { "shape": "{vars.r}", "background": "{vars.muted}", "borderColor": "{vars.border}", "borderWidth": 1 } },
+    "mediaArtwork": { "base": { "shape": "{vars.rLg}", "background": "{vars.surfaceBg}", "borderColor": "{vars.none}", "borderWidth": 0 } },
+
+    "section": {
+      "variants": {
+        "header": {
+          "base": { "spacing": 12, "horizontalPadding": 16, "itemSpacing": 14, "titleOffset": 0, "titleStyle": { "fontSize": 22, "fontWeight": 700 } }
+        }
+      }
+    },
 
     "floatingPlayer": {
       "variants": {
-        "root": { "base": { "background": "{vars.panelBg}", "shape": ["{vars.rXl}", "{vars.rXl}", 0, 0], "borderColor": "{vars.border}", "borderWidth": 1, "shadowElevation": 0 } },
-        "artwork": { "base": { "shape": "{vars.r}", "background": "{vars.muted}" } },
-        "info": { "base": { "titleStyle": { "fontWeight": 500 } } }
+        "root": {
+          "base": {
+            "background": "{vars.surfaceBg}", "shape": "{vars.rXl}", "borderColor": "{vars.subtleBorder}", "borderWidth": 1, "shadowElevation": 0,
+            "horizontalMargin": 10, "contentPadding": [10, 0], "progressHeight": 2, "progressSpacing": 8, "controlsSpacing": 2
+          }
+        },
+        "artwork": { "base": { "size": 44, "shape": "{vars.rSm}", "background": "{vars.muted}", "spacing": 10 } },
+        "info": { "base": { "titleStyle": { "fontSize": 14, "fontWeight": 600 }, "subtitleStyle": { "fontSize": 12, "color": "{vars.mutedFg}" } } }
       }
     },
 
     "largePlayer": {
       "variants": {
-        "root": { "base": { "tint": "{vars.panelBg}" } },
-        "artwork": { "base": { "shape": "{vars.r}", "background": "{vars.muted}" } },
-        "info": { "base": { "titleStyle": { "fontWeight": 500 } } },
-        "transport": { "base": { "activeTint": "{vars.primary}" } }
+        "root": { "base": { "tint": "{vars.panelBg}", "contentPadding": [16, 10] } },
+        "artwork": { "base": { "size": 48, "shape": "{vars.rSm}", "background": "{vars.muted}", "spacing": 12 } },
+        "info": { "base": { "titleStyle": { "fontSize": 14, "fontWeight": 600 }, "artistStyle": { "fontSize": 12, "color": "{vars.mutedFg}" }, "heartSpacing": 6 } },
+        "transport": { "base": { "activeTint": "{vars.primary}", "inactiveTint": "{vars.mutedFg}", "volumeWidthFraction": 0.42 } }
       }
     },
 
     "expandedPlayer": {
       "variants": {
-        "artwork": { "base": { "shape": "{vars.rXl}", "background": "{vars.muted}" } },
-        "info": { "base": { "titleStyle": { "fontWeight": 600 } } },
+        "root": { "base": { "contentPadding": [20, 0], "topSpacing": 4 } },
+        "artwork": { "base": { "widthFraction": 0.88, "shape": "{vars.rXl}", "background": "{vars.surfaceBg}", "padding": [0, 16, 0, 24] } },
+        "info": { "base": { "rowPadding": [0, 0], "titleStyle": { "fontSize": 22, "fontWeight": 700 }, "artistStyle": { "fontSize": 16, "color": "{vars.mutedFg}" } } },
+        "transport": { "base": { "seekPadding": [0, 20, 0, 0], "timePadding": [0, 4, 0, 0], "controlsPadding": [0, 18, 0, 14], "playIconSize": 32, "activeTint": "{vars.primary}", "inactiveTint": "{vars.mutedFg}" } },
         "lyrics": { "base": { "shadowElevation": 0 } }
       }
     },
@@ -565,7 +583,7 @@ internal const val MODERN_JSON = """
       "variants": {
         "row": {
           "base": { "thumbShape": "{vars.rSm}", "thumbBackground": "{vars.muted}" },
-          "states": { "selected": { "titleStyle": { "fontWeight": 600 } } }
+          "states": { "selected": { "titleStyle": { "fontWeight": 600, "color": "{vars.primary}" } } }
         }
       }
     },
@@ -573,8 +591,18 @@ internal const val MODERN_JSON = """
     "trackList": {
       "variants": {
         "row": {
-          "base": { "artworkShape": "{vars.rSm}" },
-          "states": { "selected": { "titleStyle": { "fontWeight": 600 } } }
+          "base": {
+            "artworkShape": "{vars.rSm}",
+            "artworkOverlay": "#00000066",
+            "artistStyle": { "color": "{vars.mutedFg}" },
+            "albumStyle": { "color": "{vars.mutedFg}" }
+          },
+          "states": {
+            "selected": {
+              "titleStyle": { "fontWeight": 600, "color": "{vars.primary}" },
+              "selectedBackground": ["alpha", "{vars.primary}", 0.10]
+            }
+          }
         }
       }
     },

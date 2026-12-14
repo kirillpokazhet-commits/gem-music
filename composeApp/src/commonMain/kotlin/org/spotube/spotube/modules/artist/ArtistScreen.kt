@@ -531,7 +531,13 @@ private fun ArtistHeaderActions(
             }
         } else {
             MillenniumButton(onClick = onFollowClick, loading = isSaving) {
-                Text(stringResource(Res.string.collection_details_follow), modifier = Modifier.width(65.dp), textAlign = TextAlign.Center)
+                Text(
+                    stringResource(Res.string.collection_details_follow),
+                    textAlign = TextAlign.Center,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
 

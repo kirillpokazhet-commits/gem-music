@@ -47,6 +47,7 @@
     <string name="library_action_refresh_local_tracks">Refresh local tracks</string>
     <string name="library_action_grid_view">Switch to grid view</string>
     <string name="library_action_list_view">Switch to list view</string>
+    <string name="library_action_more">More options</string>
     <string name="library_playlists_empty">No saved playlists</string>
     <string name="library_playlists_empty_local">No local playlists yet</string>
     <string name="library_playlists_no_results">No playlists match “%1$s”</string>

@@ -96,7 +96,7 @@ fun AppIcon(
 internal fun ThemeIconBody(icon: ThemeIcon, tint: Color, modifier: Modifier = Modifier) {
     when (icon) {
         is ThemeIcon.Glyph -> BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-            val fontSize = with(LocalDensity.current) { minOf(maxWidth, maxHeight).toSp() } * 0.9f
+            val fontSize = with(LocalDensity.current) { minOf(maxWidth, maxHeight).toSp() }
             BasicText(
                 text = icon.text,
                 style = TextStyle(fontFamily = icon.family, fontSize = fontSize, color = tint),

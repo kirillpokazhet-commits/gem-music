@@ -29,6 +29,7 @@ import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -40,42 +41,51 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 
 import org.spotube.spotube.core.ui.theming.engine.AppComponents
 import org.spotube.spotube.core.ui.theming.engine.AppSlots
 import org.spotube.spotube.core.ui.theming.engine.AppState
 import com.composeunstyled.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import org.spotube.spotube.core.audioplayer.AudioPlayerQueue
+import org.spotube.spotube.core.jam.JamRole
+import org.spotube.spotube.core.jam.JamRoomService
 import org.spotube.spotube.modules.saved_tracks.SavedTracksViewModel
 import org.spotube.spotube.modules.saved_tracks.SAVED_TRACKS_COLLECTION_ID
 import org.spotube.spotube.resources.iconsax.Iconsax
+import org.spotube.spotube.resources.iconsax.IconsaxNext
 import org.spotube.spotube.resources.iconsax.IconsaxPause
 import org.spotube.spotube.resources.iconsax.IconsaxPlay
 import org.spotube.spotube.resources.iconsax.IconsaxMusic
 import org.jetbrains.compose.resources.stringResource
 import spotube.composeapp.generated.resources.Res
+import spotube.composeapp.generated.resources.player_next_content_description
 import spotube.composeapp.generated.resources.player_play_content_description
 import spotube.composeapp.generated.resources.player_pause_content_description
 import spotube.composeapp.generated.resources.player_nothing_playing
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.spotube.spotube.core.audioplayer.AudioPlayerInterface
 
-internal val FloatingPlayerContentHeight = 64.dp
-internal val FloatingPlayerBottomBleed = 16.dp
+internal val FloatingPlayerContentHeight = 66.dp
+internal val FloatingPlayerBottomBleed = 0.dp
+private val FloatingPlayerBottomGap = 6.dp
 
 // The floating player on small screens that appears above the floating AppBottombar
 //
@@ -100,6 +110,10 @@ fun AppFloatingPlayer(
     )
 ) {
     val playerUiState = rememberPlayerUiState(audioPlayer, audioPlayerQueue)
+    val jamRoomService: JamRoomService = koinInject()
+    val isJamGuest by jamRoomService.role
+        .map { it == JamRole.Guest }
+        .collectAsStateWithLifecycle(initialValue = false)
     val scope = rememberCoroutineScope()
     val albumArtModifier =
         rememberSharedAlbumArtModifier(sharedTransitionScope, animatedVisibilityScope)
@@ -114,6 +128,16 @@ fun AppFloatingPlayer(
         }
     }
 
+    fun onSkipNext() {
+        if (isJamGuest) return
+        scope.launch { audioPlayer.skipToNext() }
+    }
+
+    fun onSkipPrevious() {
+        if (isJamGuest) return
+        scope.launch { audioPlayer.skipToPrevious() }
+    }
+
     FloatingPlayerContent(
         playerUiState = playerUiState,
         modifier = modifier,
@@ -125,7 +149,10 @@ fun AppFloatingPlayer(
                 audioPlayerQueue = audioPlayerQueue,
                 savedTracksViewModel = savedTracksViewModel
             )
-        }
+        },
+        onSkipNext = ::onSkipNext,
+        onSkipPrevious = ::onSkipPrevious,
+        canSkip = !isJamGuest && playerUiState.queue.isNotEmpty()
     )
 }
 
@@ -136,111 +163,159 @@ internal fun FloatingPlayerContent(
     onExpand: (() -> Unit)? = null,
     albumArtModifier: Modifier = Modifier,
     onPlayPause: () -> Unit,
-    heartButton: @Composable () -> Unit
+    heartButton: @Composable () -> Unit,
+    onSkipNext: (() -> Unit)? = null,
+    onSkipPrevious: (() -> Unit)? = null,
+    canSkip: Boolean = playerUiState.queue.isNotEmpty()
 ) {
     val coverModel = playerUiState.coverModel
     val root = AppComponents.slot(AppSlots.FloatingPlayerRoot)[AppState.Default]
     val art = AppComponents.slot(AppSlots.FloatingPlayerArtwork)[AppState.Default]
     val info = AppComponents.slot(AppSlots.FloatingPlayerInfo)[AppState.Default]
+    val swipeThresholdPx = with(LocalDensity.current) { 48.dp.toPx() }
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(FloatingPlayerContentHeight + FloatingPlayerBottomBleed)
-            .padding(horizontal = root.horizontalMargin)
-            .millenniumSurface(
-                background = root.background,
-                shape = root.shape,
-                borderColor = root.borderColor,
-                borderWidth = root.borderWidth,
-                shadowElevation = root.shadowElevation,
-            )
-            .then(
-                if (onExpand != null) {
-                    Modifier.clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onExpand
-                    )
-                } else {
-                    Modifier
-                }
+            .padding(
+                start = root.horizontalMargin,
+                end = root.horizontalMargin,
+                bottom = FloatingPlayerBottomGap + FloatingPlayerBottomBleed
             )
     ) {
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
-                // Only the surface extends beneath the navigation bar, not the controls.
-                .padding(bottom = FloatingPlayerBottomBleed)
+                .millenniumSurface(
+                    background = root.background,
+                    shape = root.shape,
+                    borderColor = root.borderColor,
+                    borderWidth = root.borderWidth,
+                    shadowElevation = root.shadowElevation,
+                )
+                .clip(root.shape)
+                .then(
+                    if (canSkip && (onSkipNext != null || onSkipPrevious != null)) {
+                        Modifier.pointerInput(canSkip, onSkipNext, onSkipPrevious) {
+                            var totalDrag = 0f
+                            detectHorizontalDragGestures(
+                                onDragStart = { totalDrag = 0f },
+                                onDragCancel = { totalDrag = 0f },
+                                onHorizontalDrag = { _, dragAmount -> totalDrag += dragAmount },
+                                onDragEnd = {
+                                    if (totalDrag <= -swipeThresholdPx) {
+                                        onSkipNext?.invoke()
+                                    } else if (totalDrag >= swipeThresholdPx) {
+                                        onSkipPrevious?.invoke()
+                                    }
+                                    totalDrag = 0f
+                                }
+                            )
+                        }
+                    } else {
+                        Modifier
+                    }
+                )
+                .then(
+                    if (onExpand != null) {
+                        Modifier.clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = onExpand
+                        )
+                    } else {
+                        Modifier
+                    }
+                )
         ) {
-            MillenniumProgress(
-                progress = playerUiState.progress,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(root.progressHeight)
-            )
-            Spacer(modifier = Modifier.height(root.progressSpacing))
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(root.contentPadding),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            Column(modifier = Modifier.fillMaxSize()) {
                 Row(
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .padding(root.contentPadding),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(art.size)
-                            .then(albumArtModifier)
-                            .clip(art.shape)
-                            .background(art.background),
-                        contentAlignment = Alignment.Center
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        if (coverModel != null) AsyncImage(
-                            model = coverModel,
-                            contentDescription = playerUiState.title,
+                        Box(
                             modifier = Modifier
-                                .fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
-                        else AppIcon(
-                            Iconsax.IconsaxMusic, contentDescription = null,
-                            tint = art.placeholderTint, modifier = Modifier.size(art.placeholderSize)
-                        )
+                                .size(art.size)
+                                .then(albumArtModifier)
+                                .clip(art.shape)
+                                .background(art.background),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (coverModel != null) AsyncImage(
+                                model = coverModel,
+                                contentDescription = playerUiState.title,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop
+                            )
+                            else AppIcon(
+                                Iconsax.IconsaxMusic, contentDescription = null,
+                                tint = art.placeholderTint, modifier = Modifier.size(art.placeholderSize)
+                            )
+                        }
+                        Column(modifier = Modifier.padding(start = art.spacing, end = 6.dp)) {
+                            Text(
+                                text = if (playerUiState.queue.isEmpty()) stringResource(Res.string.player_nothing_playing) else playerUiState.title,
+                                style = info.titleStyle,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            if (playerUiState.queue.isNotEmpty()) Text(
+                                text = playerUiState.artists,
+                                style = info.subtitleStyle,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
                     }
-                    Column(modifier = Modifier.padding(start = art.spacing)) {
-                        Text(
-                            text = if (playerUiState.queue.isEmpty()) stringResource(Res.string.player_nothing_playing) else playerUiState.title,
-                            style = info.titleStyle,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                        if (playerUiState.queue.isNotEmpty()) Text(
-                            text = playerUiState.artists,
-                            style = info.subtitleStyle,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
 
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    heartButton()
-                    Spacer(modifier = Modifier.size(root.controlsSpacing))
-                    MillenniumIconButton(
-                        onClick = onPlayPause,
-                        enabled = playerUiState.queue.isNotEmpty(),
-                        style = MillenniumIconButtonStyle.Secondary
-                    ) {
-                        AppIcon(
-                            if (playerUiState.isPlaying) Iconsax.IconsaxPause else Iconsax.IconsaxPlay,
-                            contentDescription = stringResource(if (playerUiState.isPlaying) Res.string.player_pause_content_description else Res.string.player_play_content_description)
-                        )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        MillenniumIconButton(
+                            onClick = onPlayPause,
+                            enabled = playerUiState.queue.isNotEmpty(),
+                            modifier = Modifier.size(42.dp),
+                            style = MillenniumIconButtonStyle.Quiet
+                        ) {
+                            AppIcon(
+                                if (playerUiState.isPlaying) Iconsax.IconsaxPause else Iconsax.IconsaxPlay,
+                                contentDescription = stringResource(if (playerUiState.isPlaying) Res.string.player_pause_content_description else Res.string.player_play_content_description),
+                                size = 22.dp
+                            )
+                        }
+                        if (onSkipNext != null) {
+                            Spacer(modifier = Modifier.size(root.controlsSpacing))
+                            MillenniumIconButton(
+                                onClick = onSkipNext,
+                                enabled = canSkip,
+                                modifier = Modifier.size(42.dp),
+                                style = MillenniumIconButtonStyle.Quiet
+                            ) {
+                                AppIcon(
+                                    Iconsax.IconsaxNext,
+                                    contentDescription = stringResource(Res.string.player_next_content_description),
+                                    size = 22.dp
+                                )
+                            }
+                        } else {
+                            Spacer(modifier = Modifier.size(root.controlsSpacing))
+                            heartButton()
+                        }
                     }
                 }
+                MillenniumProgress(
+                    progress = playerUiState.progress,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(root.progressHeight)
+                )
             }
         }
     }

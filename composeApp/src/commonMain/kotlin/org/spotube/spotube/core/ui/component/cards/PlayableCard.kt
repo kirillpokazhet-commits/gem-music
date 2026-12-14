@@ -18,14 +18,7 @@
 package org.spotube.spotube.core.ui.component.cards
 
 
-import org.spotube.spotube.core.ui.theming.AppIcon
-import org.spotube.millennium.composables.MillenniumIconButton
-import org.spotube.millennium.composables.MillenniumIconButtonStyle
-import com.composeunstyled.LocalTextStyle
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -35,8 +28,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 
 import org.spotube.spotube.core.ui.theming.engine.AppComponents
 import org.spotube.spotube.core.ui.theming.engine.AppSlots
@@ -46,11 +37,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.InputMode
-import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -184,7 +172,6 @@ fun PlayableCard(
         }
         return
     }
-    val touchInput = LocalInputModeManager.current.inputMode == InputMode.Touch
     val sharedTransitionScope = LocalSharedTransitionScope.current
     val animatedVisibilityScope = LocalAnimatedVisibilityScope.current
 
@@ -198,7 +185,7 @@ fun PlayableCard(
         interactive = onClick != null || onPlay != null || onAddToQueue != null,
         onLongClick = onLongClickAction,
         onRightClick = onRightClickAction
-    ) { highlighted ->
+    ) { _ ->
         Column(modifier = Modifier.fillMaxWidth()) {
             Box(modifier = Modifier.fillMaxWidth().shimmerApply()) {
                 MediaArtwork(
@@ -215,66 +202,6 @@ fun PlayableCard(
                         ),
                     shape = artworkTheme.shape
                 )
-
-                if (onPlay != null || onAddToQueue != null)
-                    Box(
-                        modifier = Modifier.fillMaxWidth().aspectRatio(1f).padding(artworkTheme.actionPadding),
-                        contentAlignment = Alignment.BottomEnd
-                    ) {
-                        this@Column.AnimatedVisibility(
-                            visible = highlighted || touchInput || (isPlaying && onPlay != null) ||
-                                playLoading || addToQueueLoading,
-                            enter = fadeIn(),
-                            exit = fadeOut()
-                        ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                modifier = Modifier.padding(4.dp)
-                            ) {
-                                // While this collection is playing the play/pause toggle stays
-                                // visible and the add-to-queue action is hidden entirely.
-                                onAddToQueue?.takeIf { !isPlaying }?.let {
-                                    MillenniumIconButton(
-                                        onClick = onAddToQueue,
-                                        loading = addToQueueLoading,
-                                        modifier = Modifier.size(artworkTheme.actionSize),
-                                        style = MillenniumIconButtonStyle.Secondary
-                                    ) {
-                                        AppIcon(
-                                            imageVector = Iconsax.IconsaxAddSquare,
-                                            contentDescription = stringResource(
-                                                Res.string.player_add_to_queue_content_description
-                                            ),
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(artworkTheme.actionSpacing))
-                                }
-                                onPlay?.let {
-                                    MillenniumIconButton(
-                                        onClick = onPlay,
-                                        loading = playLoading,
-                                        modifier = Modifier.size(artworkTheme.actionSize),
-                                        style = MillenniumIconButtonStyle.Primary
-
-                                    ) {
-                                        AppIcon(
-                                            imageVector = if (isPlaying) {
-                                                Iconsax.IconsaxPause
-                                            } else Iconsax.IconsaxPlay,
-                                            contentDescription = stringResource(
-                                                if (isPlaying) {
-                                                    Res.string.player_pause_content_description
-                                                } else {
-                                                    Res.string.player_play_content_description
-                                                }
-                                            ),
-                                            tint = LocalTextStyle.current.color
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
             }
             Column(
                 modifier = Modifier.fillMaxWidth().padding(infoTheme.padding)

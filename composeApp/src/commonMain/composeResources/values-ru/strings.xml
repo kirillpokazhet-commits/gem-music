@@ -43,7 +43,9 @@
     <string name="library_action_refresh_local_tracks">Обновить локальные треки</string>
     <string name="library_action_grid_view">Показать сеткой</string>
     <string name="library_action_list_view">Показать списком</string>
+    <string name="library_action_more">Ещё</string>
     <string name="library_playlists_empty">Нет сохранённых плейлистов</string>
+    <string name="library_playlists_empty_local">Пока нет локальных плейлистов</string>
     <string name="library_playlists_no_results">Нет плейлистов по запросу «%1$s»</string>
     <string name="library_albums_empty">Нет сохранённых альбомов</string>
     <string name="library_albums_no_results">Нет альбомов по запросу «%1$s»</string>

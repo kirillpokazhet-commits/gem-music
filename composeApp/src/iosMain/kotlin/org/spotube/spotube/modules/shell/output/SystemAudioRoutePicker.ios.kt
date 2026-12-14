@@ -20,20 +20,58 @@ package org.spotube.spotube.modules.shell.output
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.UIKitView
 import kotlinx.cinterop.ExperimentalForeignApi
+import org.spotube.spotube.core.ui.theming.AppTheme
+import org.spotube.spotube.core.ui.theming.isLightAppearance
 import platform.AVKit.AVRoutePickerView
+import platform.UIKit.*
+
+private fun Color.toUIColor(): UIColor = UIColor.colorWithRed(
+    red = red.toDouble(),
+    green = green.toDouble(),
+    blue = blue.toDouble(),
+    alpha = alpha.toDouble()
+)
 
 /** Apple's route picker (AirPlay, Bluetooth, the speaker): the only way an iOS app can change the output. */
 @OptIn(ExperimentalForeignApi::class)
 @Composable
 internal actual fun SystemAudioRoutePicker(contentDescription: String, modifier: Modifier) {
+    val surfaceColor = AppTheme.colors.background
+    val iconColor = AppTheme.colors.onSurfaceVariant
+    val activeColor = AppTheme.colors.primary
+    val light = isLightAppearance()
+
     UIKitView(
-        factory = { AVRoutePickerView().apply { prioritizesVideoDevices = false } },
+        factory = {
+            AVRoutePickerView().apply {
+                prioritizesVideoDevices = false
+                backgroundColor = surfaceColor.toUIColor()
+                tintColor = iconColor.toUIColor()
+                activeTintColor = activeColor.toUIColor()
+                overrideUserInterfaceStyle = if (light) {
+                    UIUserInterfaceStyle.UIUserInterfaceStyleLight
+                } else {
+                    UIUserInterfaceStyle.UIUserInterfaceStyleDark
+                }
+            }
+        },
+        update = { view ->
+            view.backgroundColor = surfaceColor.toUIColor()
+            view.tintColor = iconColor.toUIColor()
+            view.activeTintColor = activeColor.toUIColor()
+            view.overrideUserInterfaceStyle = if (light) {
+                UIUserInterfaceStyle.UIUserInterfaceStyleLight
+            } else {
+                UIUserInterfaceStyle.UIUserInterfaceStyleDark
+            }
+        },
         modifier = modifier
-            .size(40.dp)
+            .size(44.dp)
             .semantics { this.contentDescription = contentDescription })
 }

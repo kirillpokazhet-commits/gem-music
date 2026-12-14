@@ -25,6 +25,7 @@ import org.spotube.spotube.core.ui.component.LikedTracksCard
 import org.spotube.spotube.core.ui.component.LocalPlaylistCard
 import org.spotube.spotube.core.ui.component.PlaylistCard
 import org.spotube.spotube.core.ui.component.cards.PlayableCard
+import org.spotube.spotube.core.ui.theming.AppTheme
 import org.spotube.spotube.modules.library.LibraryMediaCollection
 import org.spotube.spotube.modules.library.LibraryOnlineHint
 import org.spotube.spotube.modules.library.LibrarySourceFilter
@@ -92,23 +93,27 @@ fun LibraryPlaylistsScreen(
                             Modifier.padding(bottom = 12.dp)
                         )
                     }
-                    if (data != null && data.items.isEmpty() &&
+                    if (data != null && data.items.isEmpty() && data.query.isNotBlank() &&
                         current !is LibraryPlaylistsState.Data.LoadingMore
                     ) {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                             Text(
-                                if (data.query.isNotBlank()) stringResource(
+                                stringResource(
                                     Res.string.library_playlists_no_results,
                                     data.query
-                                )
-                                else stringResource(
-                                    if (data.sourceFilter == LibrarySourceFilter.Local)
-                                        Res.string.library_playlists_empty_local
-                                    else Res.string.library_playlists_empty
-                                )
+                                ),
+                                color = AppTheme.colors.onSurfaceVariant,
+                                style = AppTheme.typography.bodyMedium
                             )
                         }
                     } else {
+                        val emptyMessage = if (data != null && data.items.isEmpty()) {
+                            stringResource(
+                                if (data.sourceFilter == LibrarySourceFilter.Local)
+                                    Res.string.library_playlists_empty_local
+                                else Res.string.library_playlists_empty
+                            )
+                        } else null
                         LibraryMediaCollection<LibraryPlaylistEntry>(
                             items = data?.items.orEmpty(), itemKey = { it.id }, viewMode = viewMode,
                             loading = current is LibraryPlaylistsState.Loading,
@@ -119,6 +124,22 @@ fun LibraryPlaylistsScreen(
                                     Modifier.fillMaxWidth(),
                                     listMode = list
                                 )
+                            },
+                            emptyContent = emptyMessage?.let { message ->
+                                {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 32.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = message,
+                                            color = AppTheme.colors.onSurfaceVariant,
+                                            style = AppTheme.typography.bodyMedium
+                                        )
+                                    }
+                                }
                             },
                             itemContent = { item, list ->
                                 when (item) {

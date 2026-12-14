@@ -36,8 +36,9 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,6 +51,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -71,10 +73,10 @@ import org.spotube.spotube.core.jam.JamRole
 import org.spotube.spotube.core.jam.JamRoomService
 import org.spotube.spotube.core.navigation.NavigationCommands
 import org.spotube.spotube.core.navigation.Routes
+import org.spotube.spotube.core.ui.theming.AppTheme
 import org.spotube.spotube.core.ui.theming.engine.AppComponents
 import org.spotube.spotube.core.ui.theming.engine.AppState
 import org.spotube.spotube.core.ui.theming.engine.PlayersSlots
-import org.spotube.spotube.modules.downloads.DownloadProgressIcon
 import org.spotube.spotube.modules.downloads.DownloadsViewModel
 import org.spotube.spotube.modules.saved_tracks.SAVED_TRACKS_COLLECTION_ID
 import org.spotube.spotube.modules.saved_tracks.SavedTracksViewModel
@@ -91,6 +93,7 @@ import org.spotube.spotube.resources.iconsax.IconsaxRepeatMusic
 import org.spotube.spotube.resources.iconsax.IconsaxRepeateMusic
 import org.spotube.spotube.resources.iconsax.IconsaxRepeateOne
 import org.spotube.spotube.resources.iconsax.IconsaxShuffle
+import org.spotube.spotube.resources.iconsax.IconsaxTextalignLeft
 import org.spotube.spotube.resources.iconsax.IconsaxVolumeCross
 import org.spotube.spotube.resources.iconsax.IconsaxVolumeHigh
 import org.spotube.spotube.resources.iconsax.IconsaxVolumeLow
@@ -114,7 +117,7 @@ import spotube.composeapp.generated.resources.player_sleep_timer
 import spotube.composeapp.generated.resources.player_equalizer
 import spotube.composeapp.generated.resources.player_track_details
 import kotlin.time.Duration.Companion.milliseconds
-import spotube.composeapp.generated.resources.player_alternative_source_content_description
+import spotube.composeapp.generated.resources.player_alternative_source
 import spotube.composeapp.generated.resources.player_disable_shuffle_content_description
 import spotube.composeapp.generated.resources.player_download
 import spotube.composeapp.generated.resources.player_enable_shuffle_content_description
@@ -262,9 +265,10 @@ fun AppLargePlayer(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(root.contentPadding),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // Left: cover art, track title & artist, frameless heart button.
                 Row(
                     modifier = Modifier.weight(1f),
                     verticalAlignment = Alignment.CenterVertically
@@ -273,14 +277,24 @@ fun AppLargePlayer(
                         modifier = Modifier
                             .size(art.size)
                             .clip(art.shape)
-                            .background(art.background)
+                            .background(art.background),
+                        contentAlignment = Alignment.Center
                     ) {
-                        AsyncImage(
-                            model = coverModel,
-                            contentDescription = playerUiState.title,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop
-                        )
+                        if (coverModel != null) {
+                            AsyncImage(
+                                model = coverModel,
+                                contentDescription = playerUiState.title,
+                                modifier = Modifier.fillMaxSize(),
+                                contentScale = ContentScale.Crop
+                            )
+                        } else {
+                            AppIcon(
+                                imageVector = Iconsax.IconsaxMusic,
+                                contentDescription = null,
+                                size = 22.dp,
+                                tint = AppTheme.colors.onSurfaceVariant
+                            )
+                        }
                     }
                     Column(
                         modifier = Modifier
@@ -305,86 +319,79 @@ fun AppLargePlayer(
                     Spacer(modifier = Modifier.width(info.heartSpacing))
                     PlayerHeartButton(
                         audioPlayerQueue = audioPlayerQueue,
-                        savedTracksViewModel = savedTracksViewModel
+                        savedTracksViewModel = savedTracksViewModel,
+                        modifier = Modifier.size(36.dp),
+                        iconSize = 18.dp
                     )
                 }
 
+                // Center: compact transport buttons on top, timestamps + slim seek bar on one line below.
                 Column(
-                    modifier = Modifier.weight(1.1f),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    modifier = Modifier.weight(1.35f),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
-                    MillenniumSlider(
-                        value = seekProgress,
-                        onValueChange = {
-                            seekProgress = it
-                            isSeeking = true
-                        },
-                        onValueChangeFinished = {
-                            isSeeking = false
-                            onSeekFinished()
-                        },
-                        enabled = playerUiState.seekDuration.inWholeMilliseconds > 0L,
-                        label = stringResource(Res.string.player_seek_label),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = formatPlayerTime(playerUiState.position),
-                            style = transport.timeStyle
-                        )
-                        Text(
-                            text = formatPlayerTime(playerUiState.displayDuration),
-                            style = transport.timeStyle
-                        )
-                    }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         MillenniumIconButton(
                             onClick = ::onShuffleToggle,
                             enabled = !isJamGuest,
-                            style = if (playerUiState.isShuffling) MillenniumIconButtonStyle.Secondary else MillenniumIconButtonStyle.Quiet
+                            modifier = Modifier.size(34.dp),
+                            style = MillenniumIconButtonStyle.Quiet
                         ) {
                             AppIcon(
                                 Iconsax.IconsaxShuffle,
                                 contentDescription = stringResource(if (playerUiState.isShuffling) Res.string.player_disable_shuffle_content_description else Res.string.player_enable_shuffle_content_description),
+                                size = 18.dp,
                                 tint = if (playerUiState.isShuffling) transport.activeTint else transport.inactiveTint
                             )
                         }
                         MillenniumIconButton(
                             onClick = ::onSkipPrevious,
                             enabled = !isJamGuest,
+                            modifier = Modifier.size(36.dp),
                             style = MillenniumIconButtonStyle.Quiet
                         ) {
-                            AppIcon(Iconsax.IconsaxPrevious, contentDescription = stringResource(Res.string.player_previous_content_description))
+                            AppIcon(
+                                Iconsax.IconsaxPrevious,
+                                contentDescription = stringResource(Res.string.player_previous_content_description),
+                                size = 20.dp
+                            )
                         }
                         MillenniumIconButton(
                             onClick = ::onPlayPause,
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape),
                             style = MillenniumIconButtonStyle.Primary
                         ) {
                             AppIcon(
                                 if (playerUiState.isPlaying) Iconsax.IconsaxPause else Iconsax.IconsaxPlay,
                                 contentDescription = stringResource(if (playerUiState.isPlaying) Res.string.player_pause_content_description else Res.string.player_play_or_pause_content_description),
+                                size = 20.dp,
                                 tint = LocalTextStyle.current.color
                             )
                         }
                         MillenniumIconButton(
                             onClick = ::onSkipNext,
                             enabled = !isJamGuest,
+                            modifier = Modifier.size(36.dp),
                             style = MillenniumIconButtonStyle.Quiet
                         ) {
-                            AppIcon(Iconsax.IconsaxNext, contentDescription = stringResource(Res.string.player_next_content_description))
+                            AppIcon(
+                                Iconsax.IconsaxNext,
+                                contentDescription = stringResource(Res.string.player_next_content_description),
+                                size = 20.dp
+                            )
                         }
                         MillenniumIconButton(
                             onClick = ::onLoopToggle,
                             enabled = !isJamGuest,
-                            style = if (playerUiState.loopState == LoopState.NONE) MillenniumIconButtonStyle.Quiet else MillenniumIconButtonStyle.Secondary
+                            modifier = Modifier.size(34.dp),
+                            style = MillenniumIconButtonStyle.Quiet
                         ) {
                             AppIcon(
                                 imageVector = when (playerUiState.loopState) {
@@ -393,141 +400,184 @@ fun AppLargePlayer(
                                     LoopState.ALL -> Iconsax.IconsaxRepeatMusic
                                 },
                                 contentDescription = stringResource(when (playerUiState.loopState) { LoopState.NONE -> Res.string.player_loop_mode_none; LoopState.ONE -> Res.string.player_loop_mode_one; LoopState.ALL -> Res.string.player_loop_mode_all }),
+                                size = 18.dp,
                                 tint = if (playerUiState.loopState == LoopState.NONE) transport.inactiveTint else transport.activeTint
                             )
                         }
                     }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = formatPlayerTime(playerUiState.position),
+                            style = transport.timeStyle,
+                            textAlign = TextAlign.End,
+                            modifier = Modifier.widthIn(min = 38.dp)
+                        )
+                        MillenniumSlider(
+                            value = seekProgress,
+                            onValueChange = {
+                                seekProgress = it
+                                isSeeking = true
+                            },
+                            onValueChangeFinished = {
+                                isSeeking = false
+                                onSeekFinished()
+                            },
+                            enabled = playerUiState.seekDuration.inWholeMilliseconds > 0L,
+                            label = stringResource(Res.string.player_seek_label),
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            text = formatPlayerTime(playerUiState.displayDuration),
+                            style = transport.timeStyle,
+                            textAlign = TextAlign.Start,
+                            modifier = Modifier.widthIn(min = 38.dp)
+                        )
+                    }
                 }
 
-                Column(
+                // Right: single clean row with volume, queue, lyrics, audio output and more options.
+                Row(
                     modifier = Modifier.weight(1f),
-                    horizontalAlignment = Alignment.End
+                    horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        MillenniumIconButton(
-                            style = MillenniumIconButtonStyle.Quiet, onClick = onQueue
-                        ) {
-                            AppIcon(Iconsax.IconsaxMusicFilter, contentDescription = stringResource(Res.string.queue_title))
-                        }
-                        MillenniumIconButton(
-                            style = MillenniumIconButtonStyle.Quiet,
-                            onClick = {
-                                val track = (currentEntry as? QueueEntry.StreamingTrack)?.track
-                                if (track != null) {
-                                    downloadsViewModel.downloadTrack(track)
-                                }
-                            }) {
-                            DownloadProgressIcon(
-                                track = (currentEntry as? QueueEntry.StreamingTrack)?.track,
-                                icon = Iconsax.IconsaxDirectboxReceive,
-                                contentDescription = stringResource(Res.string.player_download)
-                            )
-                        }
-                        MillenniumIconButton(
-                            style = MillenniumIconButtonStyle.Quiet, onClick = onAlternativeSource
-                        ) {
-                            AppIcon(
-                                Iconsax.SwapHorizontal2,
-                                contentDescription = stringResource(Res.string.player_alternative_source_content_description)
-                            )
-                        }
-                        MillenniumIconButton(
-                            style = MillenniumIconButtonStyle.Quiet, onClick = onLyrics
-                        ) {
-                            AppIcon(Iconsax.IconsaxMusic, contentDescription = stringResource(Res.string.player_lyrics))
-                        }
-                        val goToAlbumLabel = stringResource(Res.string.player_go_to_album)
-                        val sleepTimerLabel = stringResource(Res.string.player_sleep_timer)
-                        val equalizerLabel = stringResource(Res.string.player_equalizer)
-                        val trackDetailsLabel = stringResource(Res.string.player_track_details)
-                        MillenniumDropdownMenu(
-                            expanded = playerOptionsUiState.isMoreOptionsMenuOpen,
-                            onExpandedChange = { expanded ->
-                                if (!expanded) playerOptionsViewModel.dismissMoreOptionsMenu()
-                            },
-                            side = AnchorSide.Top,
-                            anchor = {
-                                MillenniumIconButton(
-                                    style = MillenniumIconButtonStyle.Quiet,
-                                    onClick = {
-                                        playerOptionsViewModel.showMoreOptionsMenu()
-                                        onMoreOptions()
-                                    }
-                                ) {
-                                    AppIcon(
-                                        Iconsax.Iconsax3DotsMore,
-                                        contentDescription = stringResource(Res.string.player_more_options_content_description)
-                                    )
-                                }
-                            }) {
-                            MillenniumDropdownMenuItem(
-                                label = goToAlbumLabel,
-                                icon = Iconsax.IconsaxCd,
-                                onClick = {
-                                    playerOptionsViewModel.dismissMoreOptionsMenu()
-                                    currentTrack?.album?.id?.let { albumId ->
-                                        navigationCommands.navigateTo(Routes.Album(albumId))
-                                    }
-                                })
-                            MillenniumDropdownMenuItem(
-                                label = sleepTimerLabel,
-                                icon = Iconsax.IconsaxMoon,
-                                onClick = {
-                                    playerOptionsViewModel.dismissMoreOptionsMenu()
-                                    playerOptionsViewModel.showSleepTimerDialog()
-                                })
-                            MillenniumDropdownMenuItem(
-                                label = equalizerLabel,
-                                icon = Iconsax.IconsaxVerticalSetting,
-                                onClick = {
-                                    playerOptionsViewModel.dismissMoreOptionsMenu()
-                                    playerOptionsViewModel.showEqualizer()
-                                })
-                            MillenniumDropdownMenuItem(
-                                label = trackDetailsLabel,
-                                icon = Iconsax.IconsaxInformation,
-                                onClick = {
-                                    playerOptionsViewModel.dismissMoreOptionsMenu()
-                                    playerOptionsViewModel.showTrackDetails()
-                                })
-                        }
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        AudioOutputButton(side = AnchorSide.Top, alignment = AnchorAlignment.End)
-                        MillenniumIconButton(
-                            style = MillenniumIconButtonStyle.Quiet,
-                            onClick = {
-                                scope.launch {
-                                    if (playerUiState.volume <= 0f) {
-                                        audioPlayer.setVolume(lastNonZeroVolume)
-                                    } else {
-                                        lastNonZeroVolume = playerUiState.volume
-                                        audioPlayer.setVolume(0f)
-                                    }
-                                }
-                            }
-                        ) {
-                            val volumeIcon = when {
-                                playerUiState.volume <= 0f -> Iconsax.IconsaxVolumeCross
-                                playerUiState.volume < 0.5f -> Iconsax.IconsaxVolumeLow
-                                else -> Iconsax.IconsaxVolumeHigh
-                            }
-                            AppIcon(
-                                imageVector = volumeIcon,
-                                contentDescription = stringResource(if (playerUiState.volume <= 0f) Res.string.player_unmute_content_description else Res.string.player_mute_content_description)
-                            )
-                        }
-                        MillenniumSlider(
-                            value = playerUiState.volume,
-                            onValueChange = {
-                                lastNonZeroVolume = it
-                                scope.launch {
-                                    audioPlayer.setVolume(it)
-                                }
-                            },
-                            label = stringResource(Res.string.player_volume_label),
-                            modifier = Modifier.fillMaxWidth(transport.volumeWidthFraction)
+                    MillenniumIconButton(
+                        style = MillenniumIconButtonStyle.Quiet,
+                        modifier = Modifier.size(36.dp),
+                        onClick = onLyrics
+                    ) {
+                        AppIcon(
+                            Iconsax.IconsaxTextalignLeft,
+                            contentDescription = stringResource(Res.string.player_lyrics),
+                            size = 19.dp
                         )
+                    }
+                    MillenniumIconButton(
+                        style = MillenniumIconButtonStyle.Quiet,
+                        modifier = Modifier.size(36.dp),
+                        onClick = onQueue
+                    ) {
+                        AppIcon(
+                            Iconsax.IconsaxMusicFilter,
+                            contentDescription = stringResource(Res.string.queue_title),
+                            size = 19.dp
+                        )
+                    }
+                    AudioOutputButton(side = AnchorSide.Top, alignment = AnchorAlignment.End)
+                    MillenniumIconButton(
+                        style = MillenniumIconButtonStyle.Quiet,
+                        modifier = Modifier.size(36.dp),
+                        onClick = {
+                            scope.launch {
+                                if (playerUiState.volume <= 0f) {
+                                    audioPlayer.setVolume(lastNonZeroVolume)
+                                } else {
+                                    lastNonZeroVolume = playerUiState.volume
+                                    audioPlayer.setVolume(0f)
+                                }
+                            }
+                        }
+                    ) {
+                        val volumeIcon = when {
+                            playerUiState.volume <= 0f -> Iconsax.IconsaxVolumeCross
+                            playerUiState.volume < 0.5f -> Iconsax.IconsaxVolumeLow
+                            else -> Iconsax.IconsaxVolumeHigh
+                        }
+                        AppIcon(
+                            imageVector = volumeIcon,
+                            contentDescription = stringResource(if (playerUiState.volume <= 0f) Res.string.player_unmute_content_description else Res.string.player_mute_content_description),
+                            size = 19.dp
+                        )
+                    }
+                    MillenniumSlider(
+                        value = playerUiState.volume,
+                        onValueChange = {
+                            lastNonZeroVolume = it
+                            scope.launch {
+                                audioPlayer.setVolume(it)
+                            }
+                        },
+                        label = stringResource(Res.string.player_volume_label),
+                        modifier = Modifier.width(96.dp)
+                    )
+                    val downloadLabel = stringResource(Res.string.player_download)
+                    val alternativeSourceLabel = stringResource(Res.string.player_alternative_source)
+                    val goToAlbumLabel = stringResource(Res.string.player_go_to_album)
+                    val sleepTimerLabel = stringResource(Res.string.player_sleep_timer)
+                    val equalizerLabel = stringResource(Res.string.player_equalizer)
+                    val trackDetailsLabel = stringResource(Res.string.player_track_details)
+                    MillenniumDropdownMenu(
+                        expanded = playerOptionsUiState.isMoreOptionsMenuOpen,
+                        onExpandedChange = { expanded ->
+                            if (!expanded) playerOptionsViewModel.dismissMoreOptionsMenu()
+                        },
+                        side = AnchorSide.Top,
+                        alignment = AnchorAlignment.End,
+                        anchor = {
+                            MillenniumIconButton(
+                                style = MillenniumIconButtonStyle.Quiet,
+                                modifier = Modifier.size(36.dp),
+                                onClick = {
+                                    playerOptionsViewModel.showMoreOptionsMenu()
+                                    onMoreOptions()
+                                }
+                            ) {
+                                AppIcon(
+                                    Iconsax.Iconsax3DotsMore,
+                                    contentDescription = stringResource(Res.string.player_more_options_content_description),
+                                    size = 19.dp
+                                )
+                            }
+                        }) {
+                        MillenniumDropdownMenuItem(
+                            label = downloadLabel,
+                            icon = Iconsax.IconsaxDirectboxReceive,
+                            onClick = {
+                                playerOptionsViewModel.dismissMoreOptionsMenu()
+                                currentTrack?.let { downloadsViewModel.downloadTrack(it) }
+                            })
+                        MillenniumDropdownMenuItem(
+                            label = alternativeSourceLabel,
+                            icon = Iconsax.SwapHorizontal2,
+                            onClick = {
+                                playerOptionsViewModel.dismissMoreOptionsMenu()
+                                onAlternativeSource()
+                            })
+                        MillenniumDropdownMenuItem(
+                            label = goToAlbumLabel,
+                            icon = Iconsax.IconsaxCd,
+                            onClick = {
+                                playerOptionsViewModel.dismissMoreOptionsMenu()
+                                currentTrack?.album?.id?.let { albumId ->
+                                    navigationCommands.navigateTo(Routes.Album(albumId))
+                                }
+                            })
+                        MillenniumDropdownMenuItem(
+                            label = sleepTimerLabel,
+                            icon = Iconsax.IconsaxMoon,
+                            onClick = {
+                                playerOptionsViewModel.dismissMoreOptionsMenu()
+                                playerOptionsViewModel.showSleepTimerDialog()
+                            })
+                        MillenniumDropdownMenuItem(
+                            label = equalizerLabel,
+                            icon = Iconsax.IconsaxVerticalSetting,
+                            onClick = {
+                                playerOptionsViewModel.dismissMoreOptionsMenu()
+                                playerOptionsViewModel.showEqualizer()
+                            })
+                        MillenniumDropdownMenuItem(
+                            label = trackDetailsLabel,
+                            icon = Iconsax.IconsaxInformation,
+                            onClick = {
+                                playerOptionsViewModel.dismissMoreOptionsMenu()
+                                playerOptionsViewModel.showTrackDetails()
+                            })
                     }
                 }
             }

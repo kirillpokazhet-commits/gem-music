@@ -81,7 +81,7 @@ internal val lucideIconReplacements: Map<String, ImageVector> by lazy {
         Iconsax.IconsaxMusic to Lucide.Music,
         Iconsax.IconsaxMusicCircle to Lucide.Music,
         Iconsax.IconsaxMusicPlay to Lucide.Disc3,
-        Iconsax.IconsaxMusicFilter to Lucide.ListFilter,
+        Iconsax.IconsaxMusicFilter to Lucide.ListMusic,
         Iconsax.IconsaxFilterSearch to Lucide.ListFilter,
         Iconsax.IconsaxMusicPlaylist to Lucide.ListMusic,
         Iconsax.IconsaxMusicDashboard to Lucide.ListMusic,

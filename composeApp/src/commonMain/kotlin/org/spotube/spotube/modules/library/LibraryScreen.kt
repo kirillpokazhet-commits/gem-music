@@ -22,7 +22,10 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
@@ -33,6 +36,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -42,22 +46,34 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.composeunstyled.AnchorAlignment
+import com.composeunstyled.AnchorSide
 import com.composeunstyled.Text
 import com.composeunstyled.currentWindowWidthBreakpoint
 import org.spotube.spotube.getPlatform
 import org.spotube.spotube.isDesktop
+import org.spotube.spotube.core.ui.component.AdaptiveDropdownBottomSheet
+import org.spotube.spotube.core.ui.component.AdaptiveMenuItem
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
 import org.spotube.spotube.core.ui.theming.AppIcon
+import org.spotube.spotube.core.ui.theming.AppTheme
 import org.spotube.spotube.modules.downloads.DownloadsScreen
 import org.spotube.spotube.modules.library.album.LibraryAlbumsScreen
 import org.spotube.spotube.modules.library.artist.LibraryArtistsScreen
@@ -68,6 +84,7 @@ import org.spotube.spotube.modules.library.local_tracks.BrowserFileActionLabel
 import org.spotube.spotube.modules.library.playlist.LibraryPlaylistsScreen
 import org.spotube.spotube.modules.shell.AppShellViewModel
 import org.spotube.spotube.resources.iconsax.Iconsax
+import org.spotube.spotube.resources.iconsax.Iconsax3DotsMore
 import org.spotube.spotube.resources.iconsax.IconsaxAddSquare
 import org.spotube.spotube.resources.iconsax.IconsaxCloseSquare
 import org.spotube.spotube.resources.iconsax.IconsaxFilterSearch
@@ -201,14 +218,34 @@ fun LibraryScreen(libraryState: LibraryState = koinInject()) {
 @Composable
 private fun LibraryTabs(state: LibraryToolbarUiState, onTabSelected: (LibraryTab) -> Unit) {
     LazyRow(
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         items(LibraryTab.entries) { tab ->
-            MillenniumButton(
-                onClick = { onTabSelected(tab) },
-                style = if (state.currentTab == tab) MillenniumButtonStyle.Primary else MillenniumButtonStyle.Secondary
-            ) { Text(stringResource(tab.titleResource)) }
+            val isSelected = state.currentTab == tab
+            Box(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(
+                        if (isSelected) AppTheme.colors.primary else AppTheme.colors.surfaceContainerHigh
+                    )
+                    .semantics {
+                        role = Role.Button
+                        selected = isSelected
+                    }
+                    .clickable(onClick = { onTabSelected(tab) })
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = stringResource(tab.titleResource),
+                    style = AppTheme.typography.labelLarge.copy(
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+                    ),
+                    color = if (isSelected) AppTheme.colors.onPrimary else AppTheme.colors.onSurface,
+                    maxLines = 1
+                )
+            }
         }
     }
 }
@@ -251,7 +288,7 @@ internal fun RowScope.LibraryToolbarActions(
     compactDesktop: Boolean = false,
     expandedSearchWidth: Dp = 300.dp
 ) {
-    val actionModifier = Modifier.size(if (compactDesktop) 32.dp else 40.dp)
+    val actionModifier = Modifier.size(if (compactDesktop) 32.dp else if (expandedDesktop) 40.dp else 44.dp)
     if (!expandedDesktop && state.searchMode) {
         MillenniumIconButton(
             icon = Iconsax.IconsaxCloseSquare,
@@ -260,26 +297,16 @@ internal fun RowScope.LibraryToolbarActions(
             modifier = actionModifier,
             style = MillenniumIconButtonStyle.Quiet
         )
-    } else {
+    } else if (expandedDesktop) {
         if (state.canFilter) {
-            if (expandedDesktop) {
-                LibraryFilterField(
-                    state.searchState,
-                    state.currentTab.filterPlaceholder,
-                    Modifier.width(expandedSearchWidth)
-                )
-            } else {
-                MillenniumIconButton(
-                    icon = Iconsax.IconsaxSearchBroken,
-                    contentDescription = stringResource(Res.string.library_action_search),
-                    onClick = onOpenSearch,
-                    modifier = actionModifier,
-                    style = MillenniumIconButtonStyle.Quiet
-                )
-            }
+            LibraryFilterField(
+                state.searchState,
+                state.currentTab.filterPlaceholder,
+                Modifier.width(expandedSearchWidth)
+            )
         }
         if (state.canFilterSource) {
-            LibrarySourceFilterMenu(state, onFilterSource, actionModifier, expandedDesktop)
+            LibrarySourceFilterMenu(state, onFilterSource, actionModifier, expandedDesktop = true)
         }
         if (state.canCreatePlaylist) {
             MillenniumIconButton(
@@ -321,6 +348,106 @@ internal fun RowScope.LibraryToolbarActions(
                 onClick = onToggleView,
                 modifier = actionModifier,
                 style = MillenniumIconButtonStyle.Quiet
+            )
+        }
+    } else {
+        // Compact / mobile: keep primary actions (Search, Create, Refresh) visible and move
+        // secondary options (source filter, import/export, grid/list view) into one overflow menu.
+        if (state.canFilter) {
+            MillenniumIconButton(
+                icon = Iconsax.IconsaxSearchBroken,
+                contentDescription = stringResource(Res.string.library_action_search),
+                onClick = onOpenSearch,
+                modifier = actionModifier,
+                style = MillenniumIconButtonStyle.Quiet
+            )
+        }
+        if (state.canCreatePlaylist) {
+            MillenniumIconButton(
+                icon = Iconsax.IconsaxAddSquare,
+                contentDescription = stringResource(Res.string.library_action_create_playlist),
+                onClick = onCreatePlaylist,
+                modifier = actionModifier,
+                style = MillenniumIconButtonStyle.Quiet
+            )
+        }
+        if (state.canRefresh) {
+            MillenniumIconButton(
+                icon = Iconsax.IconsaxRefreshRight,
+                contentDescription = stringResource(Res.string.library_action_refresh_local_tracks),
+                onClick = onRefresh,
+                loading = state.isRefreshing,
+                modifier = actionModifier,
+                style = MillenniumIconButtonStyle.Quiet
+            )
+        }
+        val hasOverflow = state.canFilterSource || state.canCreatePlaylist || state.canChangeView
+        if (hasOverflow) {
+            val importLabel = stringResource(Res.string.playlist_transfer_import_action)
+            val exportLabel = stringResource(Res.string.playlist_transfer_bulk_export_action)
+            val viewLabel = stringResource(
+                if (viewMode == LibraryViewMode.List) Res.string.library_action_grid_view
+                else Res.string.library_action_list_view
+            )
+            val sourceLabels = LibrarySourceFilter.entries.associateWith { stringResource(it.labelResource) }
+            val moreItems = buildList {
+                if (state.canChangeView) {
+                    add(
+                        AdaptiveMenuItem(
+                            icon = if (viewMode == LibraryViewMode.List) FeatherIcons.Grid else FeatherIcons.List,
+                            label = viewLabel,
+                            onClick = onToggleView
+                        )
+                    )
+                }
+                if (state.canCreatePlaylist) {
+                    add(
+                        AdaptiveMenuItem(
+                            icon = FeatherIcons.Upload,
+                            label = importLabel,
+                            onClick = onImportPlaylist,
+                            dividerBefore = isNotEmpty()
+                        )
+                    )
+                    add(
+                        AdaptiveMenuItem(
+                            icon = FeatherIcons.Download,
+                            label = exportLabel,
+                            onClick = onExportPlaylists
+                        )
+                    )
+                }
+                if (state.canFilterSource) {
+                    LibrarySourceFilter.entries.forEachIndexed { idx, filter ->
+                        add(
+                            AdaptiveMenuItem(
+                                icon = when (filter) {
+                                    LibrarySourceFilter.All -> Iconsax.IconsaxMusic
+                                    LibrarySourceFilter.Online -> Iconsax.IconsaxGlobe
+                                    LibrarySourceFilter.Local -> Iconsax.IconsaxMusicLibrary
+                                },
+                                label = sourceLabels.getValue(filter),
+                                selected = state.sourceFilter == filter,
+                                dividerBefore = idx == 0 && isNotEmpty(),
+                                onClick = { onFilterSource(filter) }
+                            )
+                        )
+                    }
+                }
+            }
+            AdaptiveDropdownBottomSheet(
+                items = moreItems,
+                side = AnchorSide.Bottom,
+                alignment = AnchorAlignment.End,
+                trigger = { open ->
+                    MillenniumIconButton(
+                        icon = Iconsax.Iconsax3DotsMore,
+                        contentDescription = stringResource(Res.string.library_action_more),
+                        onClick = open,
+                        modifier = actionModifier,
+                        style = MillenniumIconButtonStyle.Quiet
+                    )
+                }
             )
         }
     }

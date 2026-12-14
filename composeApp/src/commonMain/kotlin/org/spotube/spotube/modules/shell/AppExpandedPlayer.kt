@@ -41,6 +41,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -114,6 +115,7 @@ import org.spotube.spotube.resources.iconsax.IconsaxCd
 import org.spotube.spotube.resources.iconsax.IconsaxCheckCircle
 import org.spotube.spotube.resources.iconsax.IconsaxCloseSquare
 import org.spotube.spotube.resources.iconsax.IconsaxDirectboxReceive
+import org.spotube.spotube.resources.iconsax.IconsaxMusic
 import org.spotube.spotube.resources.iconsax.IconsaxMusicFilter
 import org.spotube.spotube.resources.iconsax.IconsaxNext
 import org.spotube.spotube.resources.iconsax.IconsaxPause
@@ -124,6 +126,7 @@ import org.spotube.spotube.resources.iconsax.IconsaxRepeatMusic
 import org.spotube.spotube.resources.iconsax.IconsaxRepeateMusic
 import org.spotube.spotube.resources.iconsax.IconsaxRepeateOne
 import org.spotube.spotube.resources.iconsax.IconsaxShuffle
+import org.spotube.spotube.resources.iconsax.IconsaxTextalignLeft
 import org.spotube.spotube.resources.iconsax.InconsaxClock
 import org.spotube.spotube.resources.iconsax.IconsaxVerticalSetting
 import org.spotube.spotube.resources.iconsax.SwapHorizontal2
@@ -465,6 +468,15 @@ fun AppExpandedPlayer(
                 .padding(root.contentPadding),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // Subtle iOS-style grab handle for collapsing the player sheet.
+            Box(
+                modifier = Modifier
+                    .padding(top = 6.dp, bottom = 4.dp)
+                    .width(38.dp)
+                    .height(4.dp)
+                    .clip(CircleShape)
+                    .background(AppTheme.colors.onSurfaceVariant.copy(alpha = 0.35f))
+            )
             Spacer(modifier = Modifier.height(root.topSpacing))
             Row(
                 modifier = Modifier
@@ -473,26 +485,32 @@ fun AppExpandedPlayer(
             ) {
                 MillenniumIconButton(
                     onClick = onCollapse,
+                    modifier = Modifier.size(44.dp),
                     style = MillenniumIconButtonStyle.Quiet
                 ) {
                     AppIcon(
                         Iconsax.IconsaxArrowDown4,
-                        contentDescription = stringResource(Res.string.player_collapse_content_description)
+                        contentDescription = stringResource(Res.string.player_collapse_content_description),
+                        size = 24.dp
                     )
                 }
                 Text(
                     text = stringResource(Res.string.player_now_playing),
-                    style = root.headerStyle,
+                    style = root.headerStyle.copy(color = AppTheme.colors.onSurfaceVariant),
                     modifier = Modifier.weight(1f),
                     textAlign = TextAlign.Center,
                     maxLines = 1
                 )
-                AudioOutputButton(side = AnchorSide.Bottom, alignment = AnchorAlignment.End)
                 MillenniumIconButton(
                     onClick = playerOptionsViewModel::showMoreOptionsSheet,
+                    modifier = Modifier.size(44.dp),
                     style = MillenniumIconButtonStyle.Quiet
                 ) {
-                    AppIcon(Iconsax.Iconsax3DotsMore, contentDescription = stringResource(Res.string.player_options_content_description))
+                    AppIcon(
+                        Iconsax.Iconsax3DotsMore,
+                        contentDescription = stringResource(Res.string.player_options_content_description),
+                        size = 24.dp
+                    )
                 }
             }
 
@@ -508,14 +526,24 @@ fun AppExpandedPlayer(
                         .aspectRatio(1f)
                         .then(albumArtModifier)
                         .clip(art.shape)
-                        .background(art.background)
+                        .background(art.background),
+                    contentAlignment = Alignment.Center
                 ) {
-                    AsyncImage(
-                        model = coverModel,
-                        contentDescription = playerUiState.title,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop
-                    )
+                    if (coverModel != null) {
+                        AsyncImage(
+                            model = coverModel,
+                            contentDescription = playerUiState.title,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        AppIcon(
+                            imageVector = Iconsax.IconsaxMusic,
+                            contentDescription = null,
+                            size = 56.dp,
+                            tint = AppTheme.colors.onSurfaceVariant
+                        )
+                    }
                 }
             }
 
@@ -523,23 +551,19 @@ fun AppExpandedPlayer(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(info.rowPadding),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                PlayerHeartButton(
-                    audioPlayerQueue = audioPlayerQueue,
-                    savedTracksViewModel = savedTracksViewModel
-                )
                 Column(
                     modifier = Modifier.weight(1f),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    horizontalAlignment = Alignment.Start
                 ) {
                     Text(
                         text = playerUiState.title,
                         style = info.titleStyle,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Start
                     )
                     PlayerArtistsText(
                         artists = playerUiState.artistList,
@@ -550,15 +574,15 @@ fun AppExpandedPlayer(
                         },
                         style = info.artistStyle,
                         color = info.artistStyle.color,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Start
                     )
                 }
-                MillenniumIconButton(
-                    onClick = onQueue,
-                    style = MillenniumIconButtonStyle.Secondary
-                ) {
-                    AppIcon(Iconsax.IconsaxMusicFilter, contentDescription = stringResource(Res.string.queue_title))
-                }
+                PlayerHeartButton(
+                    audioPlayerQueue = audioPlayerQueue,
+                    savedTracksViewModel = savedTracksViewModel,
+                    modifier = Modifier.size(44.dp),
+                    iconSize = 24.dp
+                )
             }
 
             Column(modifier = Modifier.padding(transport.seekPadding)) {
@@ -602,42 +626,58 @@ fun AppExpandedPlayer(
                     MillenniumIconButton(
                         onClick = ::onShuffleToggle,
                         enabled = !isJamGuest,
+                        modifier = Modifier.size(44.dp),
                         style = MillenniumIconButtonStyle.Quiet
                     ) {
                         AppIcon(
                             Iconsax.IconsaxShuffle,
                             contentDescription = stringResource(if (playerUiState.isShuffling) Res.string.player_disable_shuffle_content_description else Res.string.player_enable_shuffle_content_description),
+                            size = 22.dp,
                             tint = if (playerUiState.isShuffling) transport.activeTint else transport.inactiveTint
                         )
                     }
                     MillenniumIconButton(
                         onClick = ::onSkipPrevious,
                         enabled = !isJamGuest,
+                        modifier = Modifier.size(52.dp),
                         style = MillenniumIconButtonStyle.Quiet
                     ) {
-                        AppIcon(Iconsax.IconsaxPrevious, contentDescription = stringResource(Res.string.player_previous_content_description))
+                        AppIcon(
+                            Iconsax.IconsaxPrevious,
+                            contentDescription = stringResource(Res.string.player_previous_content_description),
+                            size = 28.dp
+                        )
                     }
                     MillenniumIconButton(
                         onClick = ::onPlayPause,
+                        modifier = Modifier
+                            .size(68.dp)
+                            .clip(CircleShape),
                         style = MillenniumIconButtonStyle.Primary
                     ) {
                         AppIcon(
                             if (playerUiState.isPlaying) Iconsax.IconsaxPause else Iconsax.IconsaxPlay,
                             contentDescription = stringResource(if (playerUiState.isPlaying) Res.string.player_pause_content_description else Res.string.player_play_content_description),
-                            modifier = Modifier.size(transport.playIconSize),
+                            size = transport.playIconSize,
                             tint = LocalTextStyle.current.color
                         )
                     }
                     MillenniumIconButton(
                         onClick = ::onSkipNext,
                         enabled = !isJamGuest,
+                        modifier = Modifier.size(52.dp),
                         style = MillenniumIconButtonStyle.Quiet
                     ) {
-                        AppIcon(Iconsax.IconsaxNext, contentDescription = stringResource(Res.string.player_next_content_description))
+                        AppIcon(
+                            Iconsax.IconsaxNext,
+                            contentDescription = stringResource(Res.string.player_next_content_description),
+                            size = 28.dp
+                        )
                     }
                     MillenniumIconButton(
                         onClick = ::onLoopToggle,
                         enabled = !isJamGuest,
+                        modifier = Modifier.size(44.dp),
                         style = MillenniumIconButtonStyle.Quiet
                     ) {
                         AppIcon(
@@ -647,9 +687,45 @@ fun AppExpandedPlayer(
                                 LoopState.ALL -> Iconsax.IconsaxRepeatMusic
                             },
                             contentDescription = stringResource(when (playerUiState.loopState) { LoopState.NONE -> Res.string.player_loop_mode_none; LoopState.ONE -> Res.string.player_loop_mode_one; LoopState.ALL -> Res.string.player_loop_mode_all }),
+                            size = 22.dp,
                             tint = if (playerUiState.loopState == LoopState.NONE) transport.inactiveTint else transport.activeTint
                         )
                     }
+                }
+            }
+
+            // Thumb-friendly bottom bar: Lyrics, AirPlay / audio output, Queue.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp, bottom = 16.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                MillenniumIconButton(
+                    onClick = onExpandLyrics,
+                    modifier = Modifier.size(44.dp),
+                    style = MillenniumIconButtonStyle.Quiet
+                ) {
+                    AppIcon(
+                        imageVector = Iconsax.IconsaxTextalignLeft,
+                        contentDescription = stringResource(Res.string.player_lyrics),
+                        size = 22.dp,
+                        tint = AppTheme.colors.onSurfaceVariant
+                    )
+                }
+                AudioOutputButton(side = AnchorSide.Top, alignment = AnchorAlignment.Start)
+                MillenniumIconButton(
+                    onClick = onQueue,
+                    modifier = Modifier.size(44.dp),
+                    style = MillenniumIconButtonStyle.Quiet
+                ) {
+                    AppIcon(
+                        imageVector = Iconsax.IconsaxMusicFilter,
+                        contentDescription = stringResource(Res.string.queue_title),
+                        size = 22.dp,
+                        tint = AppTheme.colors.onSurfaceVariant
+                    )
                 }
             }
 

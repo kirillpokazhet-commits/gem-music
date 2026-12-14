@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
@@ -37,6 +38,7 @@ internal fun <T> LibraryMediaCollection(
     loading: Boolean = false,
     loadingMore: Boolean = false,
     header: (@Composable (Boolean) -> Unit)? = null,
+    emptyContent: (@Composable () -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val gridState = rememberLazyGridState()
@@ -59,7 +61,11 @@ internal fun <T> LibraryMediaCollection(
             if (loading) items(8) { SkeletonTree(true) { skeleton(true) } }
             else {
                 if (header != null) item(key = "library_header") { header(true) }
-                itemsWithUniqueKeys(items, id = itemKey, keyPrefix = "media:") { itemContent(it, true) }
+                if (items.isEmpty() && !loadingMore && emptyContent != null) {
+                    item(key = "library_empty") { emptyContent() }
+                } else {
+                    itemsWithUniqueKeys(items, id = itemKey, keyPrefix = "media:") { itemContent(it, true) }
+                }
                 if (loadingMore) items(4) { SkeletonTree(true) { skeleton(true) } }
             }
         }
@@ -72,7 +78,11 @@ internal fun <T> LibraryMediaCollection(
             if (loading) items(8) { SkeletonTree(true) { skeleton(false) } }
             else {
                 if (header != null) item(key = "library_header") { header(false) }
-                itemsWithUniqueKeys(items, id = itemKey, keyPrefix = "media:") { itemContent(it, false) }
+                if (items.isEmpty() && !loadingMore && emptyContent != null) {
+                    item(key = "library_empty", span = { GridItemSpan(maxLineSpan) }) { emptyContent() }
+                } else {
+                    itemsWithUniqueKeys(items, id = itemKey, keyPrefix = "media:") { itemContent(it, false) }
+                }
                 if (loadingMore) items(4) { SkeletonTree(true) { skeleton(false) } }
             }
         }

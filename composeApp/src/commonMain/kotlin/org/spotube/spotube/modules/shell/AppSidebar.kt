@@ -53,7 +53,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Text
@@ -64,14 +63,11 @@ import org.spotube.spotube.core.navigation.Routes
 import org.spotube.spotube.core.ui.theming.AppTheme
 import org.spotube.spotube.modules.library.LibraryState
 import org.spotube.spotube.modules.library.LibraryTab
-import org.spotube.spotube.modules.support.LocalSupportPrompt
 import org.spotube.spotube.resources.iconsax.Iconsax
-import org.spotube.spotube.resources.iconsax.IconsaxHeart2
 import org.spotube.spotube.resources.iconsax.IconsaxSetting2
 import org.spotube.spotube.resources.iconsax.IconsaxSidebarLeftBroken
 import org.spotube.spotube.resources.iconsax.IconsaxSidebarRightBroken
 import org.spotube.spotube.sidebarTabs
-import org.jetbrains.compose.resources.Font
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -88,11 +84,10 @@ import org.spotube.millennium.composables.MillenniumSidebarItem
 import org.spotube.millennium.composables.MillenniumSidebarMenu
 import org.spotube.millennium.composables.MillenniumSidebarTrigger
 import spotube.composeapp.generated.resources.Res
-import spotube.composeapp.generated.resources.cookie_regular
 import spotube.composeapp.generated.resources.spotube_logo
 import spotube.composeapp.generated.resources.settings_screen_title
-import spotube.composeapp.generated.resources.support_button_label
 import spotube.composeapp.generated.resources.shell_sidebar_toggle_content_description
+import spotube.composeapp.generated.resources.welcome_app_name
 
 @Composable
 fun AppSidebar(
@@ -108,7 +103,8 @@ fun AppSidebar(
     var expanded by rememberSaveable { mutableStateOf(true) }
     val groupExpansion = remember { mutableStateMapOf<String, Boolean>() }
     val currentLibraryTab by libraryState.currentTab.collectAsState()
-    val openSupport = LocalSupportPrompt.current
+    val currentRoute = navigationState.backStacks[navigationState.topLevelRoute]?.lastOrNull()
+        ?: navigationState.topLevelRoute
 
     MillenniumSidebar(
         modifier = modifier,
@@ -135,7 +131,7 @@ fun AppSidebar(
                                 .clip(RoundedCornerShape(6.dp))
                         )
                         Text(
-                            text = "Gem Music",
+                            text = stringResource(Res.string.welcome_app_name),
                             style = AppTheme.typography.titleLarge.copy(
                                 fontWeight = FontWeight.Bold
                             ),
@@ -154,7 +150,7 @@ fun AppSidebar(
             }
         }
         MillenniumSidebarContent(
-            contentSpacing = 0.dp
+            contentSpacing = 8.dp
         ) {
             sidebarTabs.forEach { entry ->
                 when (entry) {
@@ -163,17 +159,19 @@ fun AppSidebar(
                         MillenniumSidebarGroup(
                             expanded = isGroupExpanded,
                             collapsible = true,
-                            groupSpacing = 0.dp,
+                            groupSpacing = 4.dp,
                             onExpandedChange = { groupExpansion[entry.title.key] = it }) {
                             MillenniumSidebarGroupLabel(stringResource(entry.title))
                             MillenniumSidebarGroupContent(
-                                contentSpacing = 0.dp
+                                contentSpacing = 2.dp
                             ) {
-                                MillenniumSidebarMenu(contentSpacing = 0.dp) {
+                                MillenniumSidebarMenu(contentSpacing = 2.dp) {
                                     entry.items.forEach { item ->
-                                        val selected =
-                                            navigationState.topLevelRoute == item.route &&
-                                                    (item.route != Routes.Library || currentLibraryTab == item.data)
+                                        val selected = if (item.route == Routes.Library) {
+                                            currentRoute == Routes.Library && currentLibraryTab == item.data
+                                        } else {
+                                            currentRoute == item.route
+                                        }
                                         SidebarNavItem(
                                             item = item,
                                             selected = selected,
@@ -199,7 +197,7 @@ fun AppSidebar(
                     is NavigationItem.Tab<*> -> {
                         SidebarNavItem(
                             item = entry,
-                            selected = navigationState.topLevelRoute == entry.route,
+                            selected = currentRoute == entry.route,
                             onClick = { navigator.navigate(entry.route) })
                     }
                 }
@@ -213,7 +211,7 @@ fun AppSidebar(
             MillenniumSidebarItem(
                 label = stringResource(Res.string.settings_screen_title),
                 onClick = { navigator.navigate(Routes.Settings) },
-                selected = navigationState.topLevelRoute == Routes.Settings,
+                selected = currentRoute == Routes.Settings,
                 contentDescription = stringResource(Res.string.settings_screen_title),
                 icon = Iconsax.IconsaxSetting2
             )

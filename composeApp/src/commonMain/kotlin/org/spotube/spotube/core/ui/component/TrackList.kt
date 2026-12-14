@@ -300,14 +300,16 @@ fun TrackList(
                     }
                 },
                 onLongClick = {
-                    if (!isSelectionMode) {
-                        isSelectionMode = true
-                        selectedTrackIds = setOf(track.id)
-                    } else {
-                        selectedTrackIds = if (selectedTrackIds.contains(track.id)) {
-                            selectedTrackIds - track.id
+                    if (!simplified) {
+                        if (!isSelectionMode) {
+                            isSelectionMode = true
+                            selectedTrackIds = setOf(track.id)
                         } else {
-                            selectedTrackIds + track.id
+                            selectedTrackIds = if (selectedTrackIds.contains(track.id)) {
+                                selectedTrackIds - track.id
+                            } else {
+                                selectedTrackIds + track.id
+                            }
                         }
                     }
                 },
@@ -660,7 +662,6 @@ private fun TrackListRow(
     val artworkInteractionSource = remember { MutableInteractionSource() }
     val isArtworkHovered by artworkInteractionSource.collectIsHoveredAsState()
     val rowInteractionSource = remember { MutableInteractionSource() }
-    val isRowHovered by rowInteractionSource.collectIsHoveredAsState()
     // One precompiled lookup per row (rows sit in a ThemeItemScope, so `ctx.item.*` rules apply to it).
     val look = AppComponents.slot(ContentSlots.TrackRow)[
         when {
@@ -708,32 +709,22 @@ private fun TrackListRow(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(look.leadingSpacing)) {
                 if (isSelectionMode) {
-                    MillenniumCheckbox(
-                        checked = isSelected,
-                        onCheckedChange = { onSelectionToggle(it) },
-                        label = "",
-                        modifier = Modifier.shimmerApply())
+                    Box(
+                        modifier = Modifier.width(look.indexWidth),
+                        contentAlignment = Alignment.Center) {
+                        MillenniumCheckbox(
+                            checked = isSelected,
+                            onCheckedChange = { onSelectionToggle(it) },
+                            modifier = Modifier.shimmerApply())
+                    }
                 } else if (showIndex) {
                     Box(
                         modifier = Modifier.width(look.indexWidth),
                         contentAlignment = Alignment.Center) {
-                        AnimatedContent(
-                            targetState = isRowHovered,
-                            transitionSpec = { fadeIn() togetherWith fadeOut() },
-                            label = "index-checkbox") { hovered ->
-                            if (hovered) {
-                                MillenniumCheckbox(
-                                    checked = isSelected,
-                                    onCheckedChange = { onSelectionToggle(it) },
-                                    label = "",
-                                    modifier = Modifier.shimmerApply())
-                            } else {
-                                TextWithShimmer(
-                                    text = index.toString(),
-                                    style = look.indexStyle,
-                                    textAlign = TextAlign.Center)
-                            }
-                        }
+                        TextWithShimmer(
+                            text = index.toString(),
+                            style = look.indexStyle,
+                            textAlign = TextAlign.Center)
                     }
                 }
 
