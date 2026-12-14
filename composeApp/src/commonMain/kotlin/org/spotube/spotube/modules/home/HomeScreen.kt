@@ -191,16 +191,6 @@ fun HomeScreen(viewModel: HomeScreenViewModel) {
                             contentDescription = stringResource(Res.string.jam_screen_title)
                         )
                     }
-                    val supportLabel = stringResource(Res.string.support_button_label)
-                    MillenniumIconButton(
-                        onClick = openSupport,
-                        style = MillenniumIconButtonStyle.Quiet
-                    ) {
-                        AppIcon(
-                            imageVector = Iconsax.IconsaxHeart2,
-                            contentDescription = supportLabel
-                        )
-                    }
                 }
             })
         if (isSmallScreen) {

@@ -122,7 +122,7 @@ data class UserSettings(
     val ignoredThemeUpdateVersions: Map<String, String> = emptyMap(),
 
     // Support
-    val supportRemindersEnabled: Boolean = true,
+    val supportRemindersEnabled: Boolean = false,
     val lastSupportReminderEpochMs: Long = 0L)
 
 /** Resolves the selected download location, while preserving older custom-folder settings. */
