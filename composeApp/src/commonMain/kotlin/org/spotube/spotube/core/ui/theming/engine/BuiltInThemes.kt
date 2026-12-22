@@ -61,13 +61,13 @@ internal const val MODERN_JSON = """
     "accent": {
       "type": "enum", "label": "Accent color", "default": "gem",
       "options": [
-        { "value": "gem",    "label": "Gem Pink", "color": "#fa2d56" },
-        { "value": "zinc",   "label": "Zinc",     "color": "#18181b" },
-        { "value": "blue",   "label": "Blue",     "color": "#2563eb" },
-        { "value": "green",  "label": "Green",    "color": "#16a34a" },
-        { "value": "orange", "label": "Orange",   "color": "#ea580c" },
-        { "value": "rose",   "label": "Rose",     "color": "#e11d48" },
-        { "value": "violet", "label": "Violet",   "color": "#7c3aed" }
+        { "value": "gem",    "label": "Gem Pink",   "color": "#fa2d56" },
+        { "value": "mono",   "label": "Monochrome", "color": "#a1a1aa" },
+        { "value": "blue",   "label": "Blue",       "color": "#2563eb" },
+        { "value": "green",  "label": "Green",      "color": "#16a34a" },
+        { "value": "orange", "label": "Orange",     "color": "#ea580c" },
+        { "value": "rose",   "label": "Rose",       "color": "#e11d48" },
+        { "value": "violet", "label": "Violet",     "color": "#7c3aed" }
       ]
     },
     "radius": { "type": "number", "label": "Corner radius", "default": 10, "min": 0, "max": 16, "step": 1 },
@@ -87,9 +87,9 @@ internal const val MODERN_JSON = """
     "rSm":   { "type": "number", "value": ["max", 0, ["sub", "{params.radius}", 2]] },
     "rLg":   { "type": "number", "value": ["add", "{params.radius}", 2] },
     "rXl":   { "type": "number", "value": ["add", "{params.radius}", 6] },
-    "padH":  { "type": "number", "value": ["match", "{params.density}", { "compact": 12, "comfortable": 16, "spacious": 20 }] },
-    "padV":  { "type": "number", "value": ["match", "{params.density}", { "compact": 6, "comfortable": 8, "spacious": 12 }] },
-    "ctl":   { "type": "number", "value": ["match", "{params.density}", { "compact": 34, "comfortable": 40, "spacious": 48 }] },
+    "padH":  { "type": "number", "value": ["match", "{params.density}", { "compact": 14, "comfortable": 18, "spacious": 22 }] },
+    "padV":  { "type": "number", "value": ["match", "{params.density}", { "compact": 7, "comfortable": 9, "spacious": 11 }] },
+    "ctl":   { "type": "number", "value": ["match", "{params.density}", { "compact": 34, "comfortable": 38, "spacious": 44 }] },
     "rowH":  { "type": "number", "value": ["match", "{params.density}", { "compact": 44, "comfortable": 56, "spacious": 68 }] },
     "rowPadH": { "type": "number", "value": ["match", "{params.density}", { "compact": 10, "comfortable": 14, "spacious": 18 }] },
     "rowPadV": { "type": "number", "value": ["match", "{params.density}", { "compact": 6, "comfortable": 10, "spacious": 14 }] },
@@ -107,7 +107,7 @@ internal const val MODERN_JSON = """
     "subtleBorder": { "type": "color", "value": { "light": "#00000014", "dark": "#ffffff12" } },
     "primary":   { "type": "color", "value": ["match", "{params.accent}", {
       "gem":    { "light": "#e11d48", "dark": "#fa2d56" },
-      "zinc":   { "light": "#18181b", "dark": "#fafafa" },
+      "mono":   { "light": "#18181b", "dark": "#fafafa" },
       "blue":   { "light": "#2563eb", "dark": "#3b82f6" },
       "green":  { "light": "#16a34a", "dark": "#22c55e" },
       "orange": { "light": "#ea580c", "dark": "#f97316" },
@@ -115,7 +115,7 @@ internal const val MODERN_JSON = """
       "violet": { "light": "#7c3aed", "dark": "#8b5cf6" }
     }] },
     "primaryFg": { "type": "color", "value": ["match", "{params.accent}", {
-      "zinc": { "light": "#fafafa", "dark": "#18181b" },
+      "mono": { "light": "#fafafa", "dark": "#18181b" },
       "default": "#ffffff"
     }] },
     "primaryHover": { "type": "color", "value": ["alpha", "{vars.primary}", 0.88] },
@@ -148,10 +148,11 @@ internal const val MODERN_JSON = """
   "components": {
     "button": {
       "base": {
-        "borderWidth": 0, "shadows": ["{vars.none}"], "shadowElevation": 0, "minSize": [40, "{vars.ctl}"], "padding": ["{vars.padH}", "{vars.padV}"],
+        "shape": "pill", "borderWidth": 0, "shadows": ["{vars.none}"], "shadowElevation": 0, "minSize": [40, "{vars.ctl}"], "padding": ["{vars.padH}", "{vars.padV}"],
+        "contentSpacing": 8,
         "interactionOverlay": "{vars.none}", "interactionRim": "{vars.none}", "labelShadow": false,
         "motion": { "hoverScale": 1, "pressedScale": 1 },
-        "textStyle": { "fontSize": 14, "lineHeight": 20, "fontWeight": 500 }
+        "textStyle": { "fontSize": 14, "lineHeight": 18, "fontWeight": 600 }
       },
       "states": {
         "focused":  { "borderWidth": 2 },
@@ -163,7 +164,7 @@ internal const val MODERN_JSON = """
           "states": { "hovered": { "background": "{vars.primaryHover}" }, "pressed": { "background": "{vars.primaryHover}" }, "focused": { "borderColor": "{vars.ring}" } }
         },
         "secondary": {
-          "base": { "background": "{vars.surfaceBg}", "foreground": "{vars.fg}", "borderWidth": 0, "borderColor": "{vars.none}" },
+          "base": { "background": "{vars.surfaceBg}", "foreground": "{vars.fg}", "borderWidth": 1, "borderColor": "{vars.subtleBorder}" },
           "states": { "hovered": { "background": "{vars.muted}" }, "pressed": { "background": "{vars.muted}" }, "focused": { "borderColor": "{vars.ring}", "borderWidth": 2 } }
         },
         "quiet": {
@@ -179,13 +180,13 @@ internal const val MODERN_JSON = """
 
     "iconButton": {
       "base": {
-        "orb": false, "borderWidth": 0, "shadows": ["{vars.none}"], "shadowElevation": 0, "iconSize": 20,
+        "shape": "pill", "orb": false, "borderWidth": 0, "shadows": ["{vars.none}"], "shadowElevation": 0, "iconSize": 20,
         "interactionOverlay": "{vars.none}", "interactionRim": "{vars.none}", "motion": { "hoverScale": 1, "pressedScale": 1 }
       },
       "states": { "focused": { "borderWidth": 2, "borderColor": "{vars.ring}" }, "disabled": { "alpha": 0.5 } },
       "variants": {
         "primary":   { "base": { "background": "{vars.primary}", "foreground": "{vars.primaryFg}", "shape": "pill" }, "states": { "hovered": { "background": "{vars.primaryHover}" } } },
-        "secondary": { "base": { "background": "{vars.surfaceBg}", "foreground": "{vars.fg}", "borderWidth": 0, "borderColor": "{vars.none}" }, "states": { "hovered": { "background": "{vars.muted}" } } },
+        "secondary": { "base": { "background": "{vars.surfaceBg}", "foreground": "{vars.fg}", "borderWidth": 1, "borderColor": "{vars.subtleBorder}" }, "states": { "hovered": { "background": "{vars.muted}" } } },
         "quiet":     { "base": { "background": "{vars.none}", "foreground": "{vars.fg}" }, "states": { "hovered": { "background": "{vars.muted}" } } },
         "danger":    { "base": { "background": "{vars.destructive}", "foreground": "{vars.destructiveFg}" }, "states": { "hovered": { "background": "{vars.destructiveHover}" } } }
       }
@@ -276,7 +277,7 @@ internal const val MODERN_JSON = """
         "footerBackground": "{vars.bg}", "footerBorderColor": "{vars.none}", "footerDividerThickness": 0,
         "scrimColor": "#00000080", "descriptionForeground": "{vars.mutedFg}",
         "closeCapBackground": "{vars.none}", "closeCapForeground": "{vars.mutedFg}", "closeCapBorderColor": "{vars.none}", "closeCapBorderWidth": 0,
-        "closeCapGlowColor": "{vars.none}", "closeCapShape": "{vars.rSm}", "closeCapElevation": 0, "closeCapRaisedElevation": 0, "closeCapPressedElevation": 0,
+        "closeCapGlowColor": "{vars.none}", "closeCapShape": "pill", "closeCapSize": 32, "closeTargetSize": 36, "closeCapElevation": 0, "closeCapRaisedElevation": 0, "closeCapPressedElevation": 0,
         "closeCapTint": "{vars.none}", "closeCapFocusBorderColor": "{vars.ring}", "closeScaleHover": 1, "closeScalePressed": 1
       },
       "states": {
@@ -442,7 +443,7 @@ internal const val MODERN_JSON = """
         "main": {
           "base": {
             "background": "{vars.panelBg}", "foreground": "{vars.fg}", "shape": "rect", "borderWidth": 0, "shadowElevation": 0,
-            "minimumHeight": 64, "contentPadding": [8, 6], "itemSpacing": 4,
+            "minimumHeight": 64, "contentPadding": [8, 6], "itemSpacing": 4, "insetsInsideSurface": true,
             "overlayBrush": ["linear", 180, ["{vars.subtleBorder}", 0], ["{vars.subtleBorder}", 0.015], ["#00000000", 0.015], ["#00000000", 1]]
           }
         },
@@ -561,10 +562,11 @@ internal const val MODERN_JSON = """
     "expandedPlayer": {
       "variants": {
         "root": { "base": { "contentPadding": [20, 0], "topSpacing": 4 } },
-        "artwork": { "base": { "widthFraction": 0.88, "shape": "{vars.rXl}", "background": "{vars.surfaceBg}", "padding": [0, 16, 0, 24] } },
+        "artwork": { "base": { "widthFraction": 0.84, "shape": "{vars.rXl}", "background": "{vars.surfaceBg}", "padding": [0, 10, 0, 18] } },
         "info": { "base": { "rowPadding": [0, 0], "titleStyle": { "fontSize": 22, "lineHeight": 28, "fontWeight": 700 }, "artistStyle": { "fontSize": 16, "lineHeight": 22, "color": "{vars.mutedFg}" } } },
         "transport": { "base": { "seekPadding": [0, 20, 0, 0], "timePadding": [0, 4, 0, 0], "timeStyle": { "fontSize": 13, "lineHeight": 18, "color": "{vars.mutedFg}" }, "controlsPadding": [0, 18, 0, 14], "playIconSize": 30, "activeTint": "{vars.primary}", "inactiveTint": "{vars.mutedFg}" } },
-        "lyrics": { "base": { "shadowElevation": 0 } }
+        "lyrics": { "base": { "shadowElevation": 0 } },
+        "optionTile": { "base": { "contentPadding": [8, 10], "iconSize": 24, "spacing": 8, "labelStyle": { "fontSize": 12, "lineHeight": 15, "fontWeight": 500, "color": "{vars.fg}" } } }
       }
     },
 
@@ -583,8 +585,10 @@ internal const val MODERN_JSON = """
           "base": {
             "artworkShape": "{vars.rSm}",
             "artworkOverlay": "#00000066",
-            "artistStyle": { "color": "{vars.mutedFg}" },
-            "albumStyle": { "color": "{vars.mutedFg}" }
+            "artistStyle": { "fontSize": 13, "lineHeight": 18, "color": "{vars.mutedFg}" },
+            "albumStyle": { "color": "{vars.mutedFg}" },
+            "durationWidth": 46,
+            "trailingSpacing": 6
           },
           "states": {
             "selected": {
@@ -598,7 +602,16 @@ internal const val MODERN_JSON = """
 
     "trackOptions": { "base": { "headerArtworkShape": "{vars.r}" } },
 
-    "collectionHeader": { "base": { "artworkShape": "{vars.rLg}", "collapsedArtworkShape": "{vars.rSm}" } },
+    "collectionHeader": {
+      "base": {
+        "artworkShape": "{vars.rLg}",
+        "collapsedArtworkShape": "{vars.rSm}",
+        "buttonSpacing": 8,
+        "compactTitleStyle": { "fontSize": 18, "lineHeight": 24, "fontWeight": 700 },
+        "compactDescriptionStyle": { "fontSize": 13, "lineHeight": 18, "color": "{vars.mutedFg}" },
+        "ownerStyle": { "fontSize": 13, "lineHeight": 18, "fontWeight": 500, "color": "{vars.mutedFg}" }
+      }
+    },
 
     "featuredCarousel": { "base": { "cardShape": "{vars.rXl}" } },
 

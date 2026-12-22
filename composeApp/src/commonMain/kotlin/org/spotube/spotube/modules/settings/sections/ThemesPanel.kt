@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -56,6 +57,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
@@ -271,8 +273,12 @@ internal fun ThemeRow(card: ThemeCardUi, onOpen: () -> Unit, onUpdate: () -> Uni
 private fun ThemeLogo(card: ThemeCardUi, modifier: Modifier = Modifier.fillMaxSize()) {
     val logo = card.logo
     when {
-        logo != null -> Image(logo, contentDescription = card.displayName(), contentScale = ContentScale.Crop, modifier = modifier)
-        card.isModern -> Box(modifier.padding(10.dp).clip(RoundedCornerShape(5.dp)).background(AppTheme.colors.onSurface))
+        logo != null -> Image(logo, contentDescription = card.displayName(), contentScale = ContentScale.Crop, filterQuality = FilterQuality.High, modifier = modifier)
+        card.isModern -> {
+            val accentParam = card.parameters.firstOrNull { it.name == "accent" }
+            val accentHex = accentParam?.options?.firstOrNull { it.value == accentParam.value }?.color ?: "#FA2D56"
+            Box(modifier.padding(8.dp).clip(CircleShape).background(parseSwatch(accentHex)))
+        }
         card.swatchColor != null -> Box(modifier.padding(8.dp).clip(CircleShape).background(parseSwatch(card.swatchColor)))
         else -> AppIcon(Iconsax.IconsaxMagic, contentDescription = null, tint = AppTheme.colors.primary)
     }
@@ -400,7 +406,7 @@ private fun ThemeDetailsDialog(
     onSetParameter: (String, String) -> Unit,
     onResetParameters: () -> Unit,
 ) {
-    MillenniumDialog(visible = true, onDismissRequest = onDismiss) {
+    MillenniumDialog(visible = true, onDismissRequest = onDismiss, modifier = Modifier.safeDrawingPadding()) {
         MillenniumDialogHeader {
             MillenniumDialogTitle(card.displayName())
             MillenniumDialogClose()
@@ -467,7 +473,7 @@ private fun ThemeDetailsDialog(
 @Composable
 private fun InstallThemeDialog(pending: PendingThemeUi, onConfirm: () -> Unit, onCancel: () -> Unit) {
     val card = pending.card
-    MillenniumDialog(visible = true, onDismissRequest = onCancel) {
+    MillenniumDialog(visible = true, onDismissRequest = onCancel, modifier = Modifier.safeDrawingPadding()) {
         MillenniumDialogHeader {
             MillenniumDialogTitle(
                 when (pending.kind) {

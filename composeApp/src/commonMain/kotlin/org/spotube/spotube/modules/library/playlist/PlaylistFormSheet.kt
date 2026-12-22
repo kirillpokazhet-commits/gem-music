@@ -57,6 +57,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -172,7 +173,14 @@ fun PlaylistFormSheet(
         onDismiss = onDismiss,
         modifier = modifier,
         dialogTitle = formTitle,
-        title = { Text(formTitle, style = AppTheme.typography.headlineSmall) },
+        title = {
+            Text(
+                formTitle,
+                style = AppTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
         actions = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -359,7 +367,8 @@ private fun PlaylistFormFields(
                             model = imagePreviewUrl,
                             contentDescription = stringResource(Res.string.library_playlist_form_cover_content_description),
                             modifier = Modifier.size(64.dp),
-                            contentScale = ContentScale.Crop
+                            contentScale = ContentScale.Crop,
+                            filterQuality = FilterQuality.High
                         )
 
                         imageBase64.isNotBlank() -> {

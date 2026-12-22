@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -160,6 +161,7 @@ internal fun <T> SelectionSettingCard(
             MillenniumDialog(
                 visible = true,
                 onDismissRequest = { isDialogOpen = false },
+                modifier = Modifier.safeDrawingPadding(),
                 title = dialogTitle
             ) {
                 MillenniumRadioGroup(
@@ -252,7 +254,7 @@ internal fun TextInputSettingCard(
             val normalizedValue = normalize(draft)
             val errorMessage = validate(normalizedValue)
 
-            MillenniumDialog(visible = true, onDismissRequest = { isDialogOpen = false }) {
+            MillenniumDialog(visible = true, onDismissRequest = { isDialogOpen = false }, modifier = Modifier.safeDrawingPadding()) {
                 MillenniumDialogHeader {
                     MillenniumDialogTitle(dialogTitle)
                     MillenniumDialogClose()

@@ -58,6 +58,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -161,7 +162,14 @@ fun AddToPlaylistPicker(
         onDismiss = onDismiss,
         modifier = modifier,
         dialogTitle = pickerTitle,
-        title = { Text(pickerTitle, style = AppTheme.typography.headlineSmall) },
+        title = {
+            Text(
+                pickerTitle,
+                style = AppTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
         actions = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -225,7 +233,8 @@ private fun PlaylistPickerRow(
                 modifier = Modifier
                     .size(48.dp)
                     .clip(RoundedCornerShape(8.dp)),
-                contentScale = ContentScale.Crop)
+                contentScale = ContentScale.Crop,
+                filterQuality = FilterQuality.High)
         } else {
             Box(
                 modifier = Modifier

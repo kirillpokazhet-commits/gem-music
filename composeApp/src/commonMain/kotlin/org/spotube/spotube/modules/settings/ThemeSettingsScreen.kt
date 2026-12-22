@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.composeunstyled.Text
 import org.jetbrains.compose.resources.stringResource
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
+import org.spotube.spotube.core.ui.theming.appBackground
 import org.spotube.spotube.modules.settings.sections.ThemesPanel
 import org.spotube.spotube.modules.shell.LocalAppShellBottomInset
 import spotube.composeapp.generated.resources.Res
@@ -52,7 +53,7 @@ fun ThemeSettingsScreen(onboarding: Boolean = false) {
     }
     val settingsViewModel = koinViewModel<SettingsViewModel>()
     val settings by settingsViewModel.settingsState.collectAsStateWithLifecycle()
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().appBackground()) {
         if (!onboarding) {
             ApplicationMainBar(title = { Text(stringResource(Res.string.settings_section_appearance)) })
         }

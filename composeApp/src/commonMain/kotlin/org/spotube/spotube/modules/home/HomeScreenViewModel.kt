@@ -119,6 +119,7 @@ class HomeScreenViewModel(
     private suspend fun loadInitialData() = runCatching {
         state.value = HomeScreenState.Loading
         repository.invalidateCaches()
+        viewModelScope.launch { loadRecentLikedTracks() }
         val featuredItems = repository.featuredItems() ?: emptyList()
         val genres = repository.genres() ?: emptyList()
         val firstGenreId = genres.firstOrNull()?.id

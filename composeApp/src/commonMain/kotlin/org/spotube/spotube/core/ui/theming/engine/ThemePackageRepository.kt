@@ -100,10 +100,11 @@ class ThemePackageRepository(private val dataDir: String, private val cacheDir: 
     /** The bundled Gem Music theme (`builtin:modern`); pure vector icons, nothing to install or remove. */
     val modern: LoadedTheme = BuiltInThemes.loadModern(cacheDir)
 
-    /** The theme to apply for the selected id: a built-in one, an installed one, or null for the plain Millennium look. */
+    /** The theme to apply for the selected id: a built-in one, an installed one, or null for Millennium. */
     fun themeFor(selectedId: String?, installed: List<LoadedTheme>): LoadedTheme? = when {
-        BuiltInThemes.isBuiltIn(selectedId) -> modern
-        else -> installed.firstOrNull { it.id == selectedId }
+        selectedId == null || BuiltInThemes.isBuiltIn(selectedId) -> modern
+        selectedId == BuiltInThemes.MILLENNIUM_ID -> null
+        else -> installed.firstOrNull { it.id == selectedId } ?: modern
     }
 
     /** False until the first scan of the themes folder finished, so the UI doesn't flash defaults. */

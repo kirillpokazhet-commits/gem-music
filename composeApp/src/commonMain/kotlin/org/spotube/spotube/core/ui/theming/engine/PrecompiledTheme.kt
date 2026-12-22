@@ -138,5 +138,15 @@ class ThemeRuntime(settings: UserSettingsSource, themes: ThemePackageRepository)
     ) { selection, installed, _ -> Pair(themes.themeFor(selection.id, installed), selection) }
         .distinctUntilChanged { a, b -> a.first === b.first && a.second == b.second }
         .mapLatest { (loaded, selection) -> PrecompiledTheme.create(loaded, selection.palette, selection.parameters) }
-        .stateIn(scope, SharingStarted.Eagerly, PrecompiledTheme.create(null, settings.userSettings.value.palette))
+        .stateIn(
+            scope,
+            SharingStarted.Eagerly,
+            settings.userSettings.value.let { initial ->
+                PrecompiledTheme.create(
+                    themes.themeFor(initial.selectedThemeId, emptyList()),
+                    initial.palette,
+                    parametersFor(initial.selectedThemeId, initial.themeParameters),
+                )
+            },
+        )
 }

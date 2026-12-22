@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -32,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -139,6 +141,7 @@ private fun ThemeRepoRow(repo: ThemeRepoUi, onClick: () -> Unit) {
             AsyncImage(
                 model = repo.avatarUrl,
                 contentDescription = null,
+                filterQuality = FilterQuality.High,
                 modifier = Modifier.size(40.dp).clip(CircleShape),
             )
         },
@@ -168,7 +171,7 @@ internal fun ThemeReleasesDialog(
     onDismiss: () -> Unit,
 ) {
     val repo = state.repo ?: return
-    MillenniumDialog(visible = true, onDismissRequest = onDismiss) {
+    MillenniumDialog(visible = true, onDismissRequest = onDismiss, modifier = Modifier.safeDrawingPadding()) {
         MillenniumDialogHeader {
             MillenniumDialogTitle(repo.fullName)
             MillenniumDialogClose()

@@ -52,6 +52,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -136,19 +137,27 @@ fun CollectionDetails(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(look.buttonSpacing)) {
-                    val modifier = if (isCompact) {
+                    val buttonModifier = if (isCompact) {
                         Modifier.weight(1f)
                     } else {
                         Modifier
                     }
+                    val buttonPadding = if (isCompact) {
+                        PaddingValues(horizontal = 12.dp, vertical = 9.dp)
+                    } else {
+                        PaddingValues(horizontal = 18.dp, vertical = 9.dp)
+                    }
+                    val iconSize = if (isCompact) 16.dp else 18.dp
 
                     MillenniumButton(
-                        modifier = modifier,
+                        modifier = buttonModifier,
                         onClick = onPlay,
-                        loading = isPlayLoading) {
+                        loading = isPlayLoading,
+                        padding = buttonPadding) {
                         AppIcon(
                             imageVector = if (isPlaying) Iconsax.IconsaxPauseCircle else Iconsax.IconsaxPlayCircle2,
-                            contentDescription = if (isPlaying) stringResource(Res.string.player_pause_content_description) else stringResource(Res.string.player_play_content_description))
+                            contentDescription = if (isPlaying) stringResource(Res.string.player_pause_content_description) else stringResource(Res.string.player_play_content_description),
+                            size = iconSize)
                         TextWithShimmer(
                             text = if (isPlaying) stringResource(Res.string.player_pause_content_description) else stringResource(Res.string.player_play_content_description),
                             singleLine = true,
@@ -156,12 +165,16 @@ fun CollectionDetails(
                             overflow = TextOverflow.Ellipsis)
                     }
                     MillenniumButton(
-                        modifier = modifier,
+                        modifier = buttonModifier,
                         onClick = onShufflePlay,
                         loading = isShuffleLoading,
+                        padding = buttonPadding,
                         style = MillenniumButtonStyle.Secondary
                     ) {
-                        AppIcon(imageVector = Iconsax.IconsaxShuffle, contentDescription = stringResource(Res.string.collection_details_shuffle_play))
+                        AppIcon(
+                            imageVector = Iconsax.IconsaxShuffle,
+                            contentDescription = stringResource(Res.string.collection_details_shuffle_play),
+                            size = iconSize)
                         TextWithShimmer(
                             text = stringResource(Res.string.collection_details_shuffle),
                             singleLine = true,
@@ -238,7 +251,8 @@ fun CollectionDetails(
                             .size(look.ownerAvatarSize)
                             .clip(CircleShape)
                             .shimmerApply(),
-                        contentScale = ContentScale.Crop)
+                        contentScale = ContentScale.Crop,
+                        filterQuality = FilterQuality.High)
                 } else {
                     Box(
                         modifier = Modifier
@@ -277,7 +291,8 @@ fun CollectionDetails(
                         model = imageModel ?: imageURL,
                         contentDescription = title,
                         modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop)
+                        contentScale = ContentScale.Crop,
+                        filterQuality = FilterQuality.High)
                 } else if (imageResource != null) {
                     androidx.compose.foundation.Image(
                         painter = painterResource(imageResource),

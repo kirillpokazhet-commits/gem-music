@@ -50,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -247,6 +248,7 @@ fun AppLargePlayer(
             .windowInsetsPadding(WindowInsets.navigationBars)
     ) {
         MillenniumSeparator(modifier = Modifier.fillMaxWidth())
+        val useBlur = surfaceTint.alpha < 0.99f
         val playerBlurStyle = remember(root.blurRadius, surfaceTint) {
             HazeBlurStyle {
                 blurRadius(root.blurRadius)
@@ -256,9 +258,15 @@ fun AppLargePlayer(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .hazeBlur(
-                    input = HazeInput.Sources(hazeState),
-                    style = playerBlurStyle,
+                .then(
+                    if (useBlur) {
+                        Modifier.hazeBlur(
+                            input = HazeInput.Sources(hazeState),
+                            style = playerBlurStyle,
+                        )
+                    } else {
+                        Modifier.background(surfaceTint)
+                    }
                 )
         ) {
             Row(
@@ -285,7 +293,8 @@ fun AppLargePlayer(
                                 model = coverModel,
                                 contentDescription = playerUiState.title,
                                 modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop
+                                contentScale = ContentScale.Crop,
+                                filterQuality = FilterQuality.High
                             )
                         } else {
                             AppIcon(

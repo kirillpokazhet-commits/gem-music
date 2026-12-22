@@ -35,6 +35,8 @@ import androidx.compose.ui.window.rememberWindowState
 import org.jetbrains.compose.resources.painterResource
 import spotube.composeapp.generated.resources.Res
 import spotube.composeapp.generated.resources.spotube_logo
+import com.sun.jna.NativeLibrary
+import com.sun.jna.Pointer
 import dev.nucleusframework.application.DecoratedWindow
 import dev.nucleusframework.application.nucleusApplication
 import dev.nucleusframework.graalvm.GraalVmInitializer
@@ -140,8 +142,37 @@ private fun runOnWorkerThread(name: String, block: () -> Unit) {
     failure?.let { throw it }
 }
 
+/**
+ * Requests Per-Monitor V2 DPI awareness on Windows before any window or Skiko surface is created.
+ * Prevents Windows DWM from bitmap-stretching the window at 125%/150% display scaling.
+ */
+private fun enableWindowsDpiAwareness() {
+    if (!System.getProperty("os.name").orEmpty().lowercase().contains("win")) return
+    System.setProperty("sun.java2d.dpiaware", "true")
+    System.setProperty("sun.java2d.uiScale.enabled", "true")
+    runCatching {
+        val user32 = NativeLibrary.getInstance("user32")
+        // DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2 = (DPI_AWARENESS_CONTEXT)-4
+        val perMonitorV2 = Pointer.createConstant(-4L)
+        if (user32.getFunction("SetProcessDpiAwarenessContext").invokeInt(arrayOf<Any>(perMonitorV2)) != 0) {
+            return
+        }
+    }
+    runCatching {
+        val shcore = NativeLibrary.getInstance("shcore")
+        // PROCESS_PER_MONITOR_DPI_AWARE = 2
+        if (shcore.getFunction("SetProcessDpiAwareness").invokeInt(arrayOf<Any>(2)) == 0) {
+            return
+        }
+    }
+    runCatching {
+        NativeLibrary.getInstance("user32").getFunction("SetProcessDPIAware").invokeInt(emptyArray())
+    }
+}
+
 @OptIn(ExperimentalComposeUiApi::class, FlowPreview::class)
 fun main(args: Array<String>) {
+    enableWindowsDpiAwareness()
     // Sets compose.application.resources.dir in the native image. initKoin() creates the audio
     // player, whose VLC loader reads it, so it can't wait for nucleusApplication() (which calls
     // this again, harmlessly). Without it the bundled VLC is skipped for the system one.

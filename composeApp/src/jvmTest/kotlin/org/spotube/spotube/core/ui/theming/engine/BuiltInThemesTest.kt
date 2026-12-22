@@ -93,6 +93,9 @@ class BuiltInThemesTest {
     fun accentParameterRecoloursThePrimaryAction() {
         assertEquals(androidx.compose.ui.graphics.Color(0xFFE11D48), modern(emptyMap()).colors.accent)
         assertEquals(androidx.compose.ui.graphics.Color(0xFFFA2D56), modern(emptyMap(), dark = true).colors.accent)
+        // Legacy "zinc" accent from older settings falls back to Gem Pink.
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFFA2D56), modern(mapOf("accent" to "zinc"), dark = true).colors.accent)
+        assertEquals(androidx.compose.ui.graphics.Color(0xFFFAFAFA), modern(mapOf("accent" to "mono"), dark = true).colors.accent)
         assertEquals(androidx.compose.ui.graphics.Color(0xFF2563EB), modern(mapOf("accent" to "blue")).colors.accent)
         assertEquals(androidx.compose.ui.graphics.Color(0xFF3B82F6), modern(mapOf("accent" to "blue"), dark = true).colors.accent)
         assertEquals(androidx.compose.ui.graphics.Color.White, modern(mapOf("accent" to "blue")).colors.onAccent)
@@ -112,9 +115,9 @@ class BuiltInThemesTest {
     fun densityParameterDrivesPadding() {
         fun hPad(density: String) = modern(mapOf("density" to density)).components.buttonTheme.primary.default.padding
             .calculateLeftPadding(androidx.compose.ui.unit.LayoutDirection.Ltr)
-        assertEquals(12.dp, hPad("compact"))
-        assertEquals(16.dp, hPad("comfortable"))
-        assertEquals(20.dp, hPad("spacious"))
+        assertEquals(14.dp, hPad("compact"))
+        assertEquals(18.dp, hPad("comfortable"))
+        assertEquals(22.dp, hPad("spacious"))
         assertEquals(44.dp, modern(mapOf("density" to "compact")).components.listTileTheme.states.default.minimumHeight)
         assertEquals(68.dp, modern(mapOf("density" to "spacious")).components.listTileTheme.states.default.minimumHeight)
     }

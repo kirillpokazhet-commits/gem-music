@@ -57,7 +57,7 @@ class ThemeRuntimeTest {
 
     @Test
     fun selectingATheme_compilesOnce_andUnrelatedSettingsDoNotRecompile() = runBlocking {
-        val settings = FakeSettings(UserSettings(selectedThemeId = null))
+        val settings = FakeSettings(UserSettings(selectedThemeId = BuiltInThemes.MILLENNIUM_ID))
         val rt = runtime(settings)
         val stock = rt.precompiled.value
         assertEquals(null, stock.loaded)

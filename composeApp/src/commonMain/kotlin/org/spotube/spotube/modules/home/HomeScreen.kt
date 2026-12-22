@@ -97,8 +97,6 @@ import org.spotube.spotube.resources.iconsax.IconsaxSoundTwotone
 import org.spotube.spotube.getPlatform
 import org.spotube.spotube.modules.shell.LocalAppShellBottomInset
 import org.spotube.spotube.resources.iconsax.Iconsax
-import org.spotube.spotube.resources.iconsax.IconsaxHeart2
-import org.spotube.spotube.resources.iconsax.IconsaxMirroringScreen
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -108,8 +106,6 @@ import spotube.composeapp.generated.resources.common_retry
 import spotube.composeapp.generated.resources.devices_title
 import spotube.composeapp.generated.resources.home_title_browse
 import spotube.composeapp.generated.resources.jam_screen_title
-import spotube.composeapp.generated.resources.media_liked_tracks
-import spotube.composeapp.generated.resources.search_see_all
 import spotube.composeapp.generated.resources.spotube_logo
 import spotube.composeapp.generated.resources.welcome_app_name
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -245,8 +241,7 @@ fun HomeScreen(
                     authState = authState,
                     onLogin = authViewModel::login,
                     onRetry = { viewModel.refresh() },
-                    onGenreSelected = { viewModel.selectGenre(it) },
-                    onOpenLikedTracks = { navigationCommands.navigateTo(Routes.SavedTracks) })
+                    onGenreSelected = { viewModel.selectGenre(it) })
             } else {
                 MillenniumPullToRefreshBox(
                     isRefreshing = state is HomeScreenState.Loading,
@@ -262,8 +257,7 @@ fun HomeScreen(
                         authState = authState,
                         onLogin = authViewModel::login,
                         onRetry = { viewModel.refresh() },
-                        onGenreSelected = { viewModel.selectGenre(it) },
-                        onOpenLikedTracks = { navigationCommands.navigateTo(Routes.SavedTracks) })
+                        onGenreSelected = { viewModel.selectGenre(it) })
                 }
             }
 
@@ -284,8 +278,7 @@ private fun HomeContent(
     authState: MetadataAuthUiState,
     onLogin: () -> Unit,
     onRetry: () -> Unit,
-    onGenreSelected: (String) -> Unit,
-    onOpenLikedTracks: () -> Unit
+    onGenreSelected: (String) -> Unit
 ) {
     val shellBottomInset = LocalAppShellBottomInset.current
     val screen = AppComponents.slot(ScreensSlots.ScreenRoot)[AppState.Default]
@@ -358,18 +351,14 @@ private fun HomeContent(
             }
 
             is HomeScreenState.Data -> {
-                if (state.featuredItems.isNotEmpty()) {
-                    item {
-                        FeaturedCarousel(items = state.featuredItems)
-                    }
+                val carouselItems = if (recentLikedTracks.isNotEmpty()) {
+                    recentLikedTracks.map { MetadataBrowseItem.Track(it) }
+                } else {
+                    state.featuredItems
                 }
-
-                if (recentLikedTracks.isNotEmpty()) {
+                if (carouselItems.isNotEmpty()) {
                     item {
-                        HomeLikedTracksSection(
-                            tracks = recentLikedTracks,
-                            onSeeAll = onOpenLikedTracks
-                        )
+                        FeaturedCarousel(items = carouselItems)
                     }
                 }
 
@@ -482,61 +471,6 @@ private fun HomeContent(
             }
         }
 
-    }
-}
-
-@Composable
-private fun HomeLikedTracksSection(
-    tracks: List<MetadataTrack>,
-    onSeeAll: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val rowState = rememberLazyListState()
-    val header = AppComponents.slot(ScreensSlots.SectionHeader)[AppState.Default]
-
-    Column(
-        modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(header.spacing)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = header.horizontalPadding),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = stringResource(Res.string.media_liked_tracks),
-                style = header.titleStyle,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            Text(
-                text = stringResource(Res.string.search_see_all),
-                style = AppTheme.typography.labelLarge,
-                color = AppTheme.colors.primary,
-                singleLine = true,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable(onClick = onSeeAll)
-                    .padding(horizontal = 10.dp, vertical = 6.dp)
-            )
-        }
-
-        LazyRow(
-            state = rowState,
-            modifier = Modifier.dragScrollable(rowState),
-            contentPadding = PaddingValues(horizontal = header.horizontalPadding),
-            horizontalArrangement = Arrangement.spacedBy(header.itemSpacing),
-            verticalAlignment = Alignment.Top
-        ) {
-            items(tracks, key = { it.id }) { track ->
-                TrackCard(track = track)
-            }
-        }
     }
 }
 

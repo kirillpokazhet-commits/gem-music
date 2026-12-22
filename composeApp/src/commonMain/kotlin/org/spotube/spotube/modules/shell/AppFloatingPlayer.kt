@@ -53,6 +53,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -254,7 +255,8 @@ internal fun FloatingPlayerContent(
                                 model = coverModel,
                                 contentDescription = playerUiState.title,
                                 modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop
+                                contentScale = ContentScale.Crop,
+                                filterQuality = FilterQuality.High
                             )
                             else AppIcon(
                                 Iconsax.IconsaxMusic, contentDescription = null,

@@ -65,6 +65,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 
 import org.spotube.spotube.core.ui.theming.AppTheme
+import org.spotube.spotube.core.ui.theming.appBackground
 import org.spotube.spotube.modules.tutorial.LocalPluginTutorialController
 import org.spotube.spotube.modules.tutorial.PluginTutorialStep
 import org.spotube.spotube.modules.tutorial.PluginTutorialTarget
@@ -177,7 +178,7 @@ import spotube.composeapp.generated.resources.settings_plugins_plugin_content_de
 fun PluginScreen(
     viewModel: PluginViewModel = koinViewModel(),
     onboarding: Boolean = false) {
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().appBackground()) {
         if (!onboarding) {
             ApplicationMainBar(title = { Text(stringResource(Res.string.plugin_screen_title)) })
         }
@@ -382,7 +383,11 @@ internal fun PluginScreenContent(
                                                     Iconsax.IconsaxAdd,
                                                     contentDescription = null,
                                                     modifier = Modifier.size(16.dp))
-                                                Text(stringResource(Res.string.plugin_section_install))
+                                                Text(
+                                                    stringResource(Res.string.plugin_section_install),
+                                                    singleLine = true,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis)
                                             }
                                         }
                                     })

@@ -197,9 +197,9 @@ private const val MILLENNIUM_REPO = "https://github.com/team-spotube/millennium"
 private const val GEM_MUSIC_REPO = "https://github.com/kirillpokazhet-commits/gem-music"
 
 
-/** The theme id to treat as selected: unknown, removed and older `builtin:blue/orange/lime` ids all mean Millennium. */
+/** The theme id to treat as selected: unknown, removed and older `builtin:blue/orange/lime` ids fall back to Gem Music. */
 internal fun normalizeSelectedThemeId(selected: String?, installedIds: List<String>): String =
-    selected?.takeIf { it == MILLENNIUM_ID || it == BuiltInThemes.MODERN_ID || it in installedIds } ?: MILLENNIUM_ID
+    selected?.takeIf { it == MILLENNIUM_ID || it == BuiltInThemes.MODERN_ID || it in installedIds } ?: BuiltInThemes.MODERN_ID
 
 /** The accent swatch of [palette] (its light-mode accent), as `#RRGGBB`. */
 internal fun MillenniumPalette.accentHex(): String {
@@ -316,7 +316,7 @@ class ThemeStoreViewModel(
             val current = settings.getCurrentSettings()
             themes.remove(id)
             if (current.selectedThemeId == id) {
-                settings.updateSettings(current.copy(selectedThemeId = MILLENNIUM_ID))
+                settings.updateSettings(current.copy(selectedThemeId = BuiltInThemes.MODERN_ID))
             }
         }
     }
@@ -524,7 +524,7 @@ class ThemeStoreViewModel(
         repository = GEM_MUSIC_REPO, bugs = "$GEM_MUSIC_REPO/issues", homepage = null, contact = null,
         license = "AGPL-3.0", licenseText = null, fontFiles = 0, icons = 0, problems = emptyList(),
         parameters = parameterUis(BuiltInThemes.MODERN_ID, themes.modern.doc, overrides),
-        hasCustomParameters = overrides.keys.any { it.startsWith("${BuiltInThemes.MODERN_ID}.") },
+        hasCustomParameters = hasCustomParams(BuiltInThemes.MODERN_ID, themes.modern.doc, overrides),
     )
 
     private fun LoadedTheme.toCard(selectedId: String, overrides: Map<String, String>) = ThemeCardUi(
@@ -534,19 +534,28 @@ class ThemeStoreViewModel(
         license = meta.license, licenseText = licenseText, fontFiles = fontFileCount, icons = iconCount,
         problems = problems.toList(),
         parameters = parameterUis(id, doc, overrides),
-        hasCustomParameters = overrides.keys.any { it.startsWith("$id.") },
+        hasCustomParameters = hasCustomParams(id, doc, overrides),
         checksForUpdates = meta.updates != null,
     )
+
+    private fun hasCustomParams(themeId: String, doc: ThemeDocument, overrides: Map<String, String>): Boolean =
+        doc.parameters.values.any { d ->
+            val default = (d.default as? JsonPrimitive)?.content.orEmpty()
+            val raw = overrides["$themeId.${d.name}"] ?: return@any false
+            val valid = normalizeParameterValue(d, raw) ?: return@any false
+            valid != default
+        }
 
     private fun parameterUis(themeId: String, doc: ThemeDocument, overrides: Map<String, String>): List<ThemeParamUi> =
         doc.parameters.values.map { d ->
             val default = (d.default as? JsonPrimitive)?.content.orEmpty()
+            val validValue = overrides["$themeId.${d.name}"]?.let { normalizeParameterValue(d, it) } ?: default
             ThemeParamUi(
                 name = d.name,
                 label = d.label ?: d.name,
                 description = d.description,
                 type = d.type,
-                value = overrides["$themeId.${d.name}"] ?: default,
+                value = validValue,
                 default = default,
                 min = (d.min ?: 0.0).toFloat(),
                 max = (d.max ?: 100.0).toFloat(),

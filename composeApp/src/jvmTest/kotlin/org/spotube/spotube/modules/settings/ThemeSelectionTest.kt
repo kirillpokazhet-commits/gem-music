@@ -24,9 +24,9 @@ import kotlin.test.assertEquals
 
 class ThemeSelectionTest {
     @Test
-    fun legacyAndUnknownSelectionsMeanMillennium() {
+    fun legacyAndUnknownSelectionsMeanModern() {
         for (legacy in listOf(null, "builtin:blue", "builtin:orange", "builtin:lime", "gone-theme", "")) {
-            assertEquals(BuiltInThemes.MILLENNIUM_ID, normalizeSelectedThemeId(legacy, listOf("mine")), "'$legacy'")
+            assertEquals(BuiltInThemes.MODERN_ID, normalizeSelectedThemeId(legacy, listOf("mine")), "'$legacy'")
         }
     }
 

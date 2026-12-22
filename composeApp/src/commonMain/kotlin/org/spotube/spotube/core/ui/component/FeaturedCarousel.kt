@@ -48,6 +48,7 @@ import com.composeunstyled.currentWindowWidthBreakpoint
 import org.spotube.millennium.adaptive.WindowBreakpoints
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -57,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -105,8 +107,23 @@ fun FeaturedCarousel(
 
     if (filteredItems.isEmpty()) return
 
-    FeaturedCarouselContent(
-        items = filteredItems)
+    val itemsKey = remember(filteredItems) {
+        filteredItems.map(::carouselItemId)
+    }
+
+    key(itemsKey) {
+        FeaturedCarouselContent(
+            items = filteredItems,
+            modifier = modifier)
+    }
+}
+
+private fun carouselItemId(item: MetadataBrowseItem): String = when (item) {
+    is MetadataBrowseItem.Album -> "album:${item.data.id}"
+    is MetadataBrowseItem.Playlist -> "playlist:${item.data.id}"
+    is MetadataBrowseItem.Track -> "track:${item.data.id}"
+    is MetadataBrowseItem.Artist -> "artist:${item.data.id}"
+    is MetadataBrowseItem.User -> "user:${item.data.id}"
 }
 
 @Composable
@@ -135,15 +152,16 @@ private fun FeaturedCarouselContent(
                 shift = look.itemShift,
                 zoom = look.itemZoom,
                 mirror = false),
-            modifier = modifier) {
+            modifier = Modifier) {
             items(
                 items = items,
-                key = { index: Int -> items[index].hashCode() }) { item: MetadataBrowseItem ->
+                key = { index: Int -> "${carouselItemId(items[index])}:$index" }) { item: MetadataBrowseItem ->
+                val itemIndex = items.indexOf(item)
                 FeaturedCarouselCard(
                     item = item,
-                    isCentered = selectedIndex == items.indexOf(item),
+                    isCentered = selectedIndex == itemIndex,
                     onScrollToCenter = {
-                        state.scrollToItem(items.indexOf(item))
+                        if (itemIndex >= 0) state.scrollToItem(itemIndex)
                     })
             }
         }
@@ -227,7 +245,8 @@ private fun FeaturedCarouselCard(
             model = thumbnailUrl,
             contentDescription = title,
             modifier = Modifier.fillMaxSize(),
-            contentScale = ContentScale.Crop)
+            contentScale = ContentScale.Crop,
+            filterQuality = FilterQuality.High)
 
         Box(
             modifier = Modifier

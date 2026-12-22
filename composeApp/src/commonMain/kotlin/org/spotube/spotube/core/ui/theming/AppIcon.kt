@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
@@ -111,6 +112,7 @@ internal fun ThemeIconBody(icon: ThemeIcon, tint: Color, modifier: Modifier = Mo
             bitmap = icon.image,
             contentDescription = null,
             modifier = modifier,
+            filterQuality = FilterQuality.High,
             colorFilter = if (icon.tinted) ColorFilter.tint(tint) else null,
         )
     }

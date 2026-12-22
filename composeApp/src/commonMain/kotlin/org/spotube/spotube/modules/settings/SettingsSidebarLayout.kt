@@ -37,8 +37,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 
@@ -75,9 +78,9 @@ import org.spotube.spotube.modules.settings.sections.supportSection
 import org.spotube.spotube.modules.settings.sections.SettingsPageTitle
 import org.spotube.spotube.modules.settings.sections.updatesSection
 import org.spotube.spotube.modules.shell.LocalAppShellBottomInset
+import org.spotube.spotube.resources.iconsax.FluentDismiss
 import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.IconsaxBoxAdd
-import org.spotube.spotube.resources.iconsax.IconsaxCloseSquare
 import org.spotube.spotube.resources.iconsax.IconsaxColorSwatch
 import org.spotube.spotube.resources.iconsax.IconsaxDirectboxReceive
 import org.spotube.spotube.resources.iconsax.IconsaxDocumentDownload
@@ -208,11 +211,15 @@ private fun SettingsPane(
                     }
                     MillenniumIconButton(
                         onClick = onClose,
-                        modifier = Modifier.padding(end = 8.dp),
+                        modifier = Modifier
+                            .padding(end = 10.dp)
+                            .size(36.dp)
+                            .clip(CircleShape),
                         style = MillenniumIconButtonStyle.Quiet) {
                         AppIcon(
-                            imageVector = Iconsax.IconsaxCloseSquare,
-                            contentDescription = stringResource(Res.string.common_close))
+                            imageVector = Iconsax.FluentDismiss,
+                            contentDescription = stringResource(Res.string.common_close),
+                            size = 18.dp)
                     }
                 }
                 MillenniumSeparator()

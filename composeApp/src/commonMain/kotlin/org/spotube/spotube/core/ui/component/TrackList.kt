@@ -87,6 +87,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
@@ -751,7 +752,7 @@ private fun TrackListRow(
                     val imageRequest = remember(imageUrl) {
                         ImageRequest.Builder(platformContext)
                             .data(imageUrl)
-                            .size(128)
+                            .size(256)
                             .crossfade(false)
                             .build()
                     }
@@ -760,6 +761,7 @@ private fun TrackListRow(
                         model = imageRequest,
                         contentDescription = track.title,
                         contentScale = ContentScale.Crop,
+                        filterQuality = FilterQuality.High,
                         modifier = Modifier.fillMaxSize().shimmerApply())
 
                     if (isArtworkHovered || isCurrentTrack) {

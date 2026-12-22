@@ -88,7 +88,14 @@ fun LocalTrackPickerSheet(
         onDismiss = onDismiss,
         modifier = modifier,
         dialogTitle = pickerTitle,
-        title = { Text(pickerTitle, style = AppTheme.typography.headlineSmall) },
+        title = {
+            Text(
+                pickerTitle,
+                style = AppTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
         actions = {
             Row(
                 modifier = Modifier.fillMaxWidth(),

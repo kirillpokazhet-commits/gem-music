@@ -459,6 +459,7 @@ nucleus.application {
 
     jvmArgs += listOf(
         "--enable-native-access=ALL-UNNAMED", // need for JNA for compose-webview (wry) to work
+        "-Dsun.java2d.dpiaware=true",
         // --- ADD THESE FOR SPEED & LOW RAM ---
         "-Xms64m",                  // Start with a tiny heap (prevents grabbing 500MB upfront)
         "-Xmx1g",                   // Ceiling, not a reservation: the heap only grows to what is live (#3200, #3193)

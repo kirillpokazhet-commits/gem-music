@@ -20,6 +20,7 @@ package org.spotube.spotube.modules.shell
 import org.spotube.spotube.core.ui.theming.engine.AppComponents
 import org.spotube.spotube.core.ui.theming.engine.AppSlots
 import org.spotube.spotube.core.ui.theming.engine.AppState
+import org.spotube.spotube.core.ui.theming.engine.PlayersSlots
 import org.spotube.spotube.core.ui.theming.engine.ScreensSlots
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -230,13 +231,14 @@ fun AppShell(
             if (useSidebar) {
                 val hazeState = rememberHazeState()
                 val bgHazeState = rememberHazeState()
+                val needsPlayerBlur = AppComponents.slot(PlayersSlots.LargePlayerRoot)[AppState.Default].tint.alpha < 0.99f
 
                 Box(modifier = Modifier.fillMaxSize()) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
                             .appBackground()
-                            .hazeSource(state = bgHazeState) // <-- Put it here!
+                            .then(if (needsPlayerBlur) Modifier.hazeSource(state = bgHazeState) else Modifier)
                     )
                     Column(modifier = Modifier.fillMaxSize()) {
                         Row(modifier = Modifier.weight(1f)) {
@@ -249,7 +251,10 @@ fun AppShell(
                                 vertical = true
                             )
                             Box(
-                                modifier = Modifier.weight(1f).fillMaxHeight().hazeSource(hazeState)
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxHeight()
+                                    .then(if (needsPlayerBlur) Modifier.hazeSource(hazeState) else Modifier)
                             ) {
                                 content()
                             }

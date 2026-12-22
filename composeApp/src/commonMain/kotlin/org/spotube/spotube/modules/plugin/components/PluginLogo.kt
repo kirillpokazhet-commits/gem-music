@@ -20,6 +20,7 @@ package org.spotube.spotube.modules.plugin.components
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
@@ -57,6 +58,7 @@ fun PluginLogo(
                     .build(),
                 contentDescription = contentDescription,
                 contentScale = contentScale,
+                filterQuality = FilterQuality.High,
                 modifier = modifier)
         }
 

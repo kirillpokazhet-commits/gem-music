@@ -69,6 +69,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.spotube.millennium.composables.MillenniumButton
 import org.spotube.millennium.composables.MillenniumButtonStyle
+import org.spotube.millennium.composables.MillenniumIconButton
+import org.spotube.millennium.composables.MillenniumIconButtonStyle
 import org.spotube.millennium.composables.MillenniumSlider
 import org.spotube.millennium.composables.MillenniumSwitch
 import org.spotube.spotube.modules.shell.output.label
@@ -133,13 +135,13 @@ fun EqualizerSheet(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth()) {
                 state.selectedSavedPreset?.let { selected ->
-                    MillenniumButton(
+                    MillenniumIconButton(
                         onClick = { viewModel.deleteSavedPreset(selected.id) },
-                        style = MillenniumButtonStyle.Quiet) {
+                        style = MillenniumIconButtonStyle.Quiet) {
                         AppIcon(
                             imageVector = Iconsax.IconsaxTrash,
                             contentDescription = stringResource(Res.string.player_equalizer_delete_preset, selected.name),
-                            modifier = Modifier.size(16.dp))
+                            size = 18.dp)
                     }
                 }
                 if (state.showSavePresetButton) {
