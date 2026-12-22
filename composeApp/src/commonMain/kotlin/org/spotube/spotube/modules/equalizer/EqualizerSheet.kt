@@ -18,8 +18,12 @@
 package org.spotube.spotube.modules.equalizer
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -30,6 +34,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.LaunchedEffect
@@ -37,6 +42,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.text.style.TextOverflow
+import com.composeunstyled.currentWindowWidthBreakpoint
+import org.spotube.millennium.adaptive.WindowBreakpoints
 import org.spotube.millennium.composables.MillenniumTextField
 import org.spotube.spotube.core.audioplayer.equalizer.EqualizerSettings
 import org.spotube.spotube.resources.iconsax.IconsaxTrash
@@ -104,6 +112,7 @@ import spotube.composeapp.generated.resources.player_equalizer_preset_vocal
 import spotube.composeapp.generated.resources.player_equalizer_reset
 
 /** The equalizer editor: a dialog on wide windows, a bottom sheet on compact ones. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EqualizerSheet(
     onDismiss: () -> Unit,
@@ -119,10 +128,9 @@ fun EqualizerSheet(
         title = { Text(title, style = AppTheme.typography.titleMedium) },
         dialogTitle = title,
         actions = {
-            // One row on both the dialog and the bottom sheet (which would otherwise stack them).
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
                 modifier = Modifier.fillMaxWidth()) {
                 state.selectedSavedPreset?.let { selected ->
                     MillenniumButton(
@@ -139,16 +147,35 @@ fun EqualizerSheet(
                         onClick = viewModel::startNamingPreset,
                         enabled = state.canSaveMorePresets,
                         style = MillenniumButtonStyle.Secondary) {
-                        Text(stringResource(Res.string.player_equalizer_save_preset), maxLines = 1)
+                        Text(
+                            stringResource(Res.string.player_equalizer_save_preset),
+                            singleLine = true,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
                 MillenniumButton(
                     onClick = viewModel::reset,
                     enabled = state.canReset,
-                    style = MillenniumButtonStyle.Quiet) { Text(stringResource(Res.string.player_equalizer_reset)) }
+                    style = MillenniumButtonStyle.Quiet) {
+                    Text(
+                        stringResource(Res.string.player_equalizer_reset),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
                 MillenniumButton(
                     onClick = dismiss,
-                    style = MillenniumButtonStyle.Secondary) { Text(stringResource(Res.string.common_close)) }
+                    style = MillenniumButtonStyle.Secondary) {
+                    Text(
+                        stringResource(Res.string.common_close),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }) {
         EqualizerContent(state = state, viewModel = viewModel)
@@ -160,6 +187,7 @@ fun EqualizerSheet(
 
 @Composable
 private fun EqualizerContent(state: EqualizerUiState, viewModel: EqualizerViewModel) {
+    val isCompact = currentWindowWidthBreakpoint() isBelow WindowBreakpoints.Medium
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -168,16 +196,28 @@ private fun EqualizerContent(state: EqualizerUiState, viewModel: EqualizerViewMo
             style = AppTheme.typography.bodySmall,
             color = AppTheme.colors.onSurfaceVariant)
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MillenniumSwitch(
-                checked = state.enabled,
-                onCheckedChange = viewModel::setEnabled,
-                label = stringResource(Res.string.player_equalizer_enable))
-            Spacer(Modifier.weight(1f))
-            PresetPicker(state = state, viewModel = viewModel)
+        if (isCompact) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                MillenniumSwitch(
+                    checked = state.enabled,
+                    onCheckedChange = viewModel::setEnabled,
+                    label = stringResource(Res.string.player_equalizer_enable))
+                PresetPicker(state = state, viewModel = viewModel)
+            }
+        } else {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                MillenniumSwitch(
+                    checked = state.enabled,
+                    onCheckedChange = viewModel::setEnabled,
+                    label = stringResource(Res.string.player_equalizer_enable))
+                Spacer(Modifier.weight(1f))
+                PresetPicker(state = state, viewModel = viewModel)
+            }
         }
 
         if (state.perOutputAvailable) {
@@ -226,7 +266,13 @@ private fun PresetPicker(state: EqualizerUiState, viewModel: EqualizerViewModel)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(Res.string.player_equalizer_preset_value, selectedLabel), maxLines = 1)
+                    Text(
+                        stringResource(Res.string.player_equalizer_preset_value, selectedLabel),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
                     AppIcon(
                         imageVector = Iconsax.IconsaxArrowDown4,
                         contentDescription = null,
@@ -257,11 +303,25 @@ private fun NewPresetDialog(state: EqualizerUiState, viewModel: EqualizerViewMod
                 modifier = Modifier.fillMaxWidth()) {
                 MillenniumButton(
                     onClick = viewModel::cancelNamingPreset,
-                    style = MillenniumButtonStyle.Quiet) { Text(stringResource(Res.string.common_cancel)) }
+                    style = MillenniumButtonStyle.Quiet) {
+                    Text(
+                        stringResource(Res.string.common_cancel),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
                 MillenniumButton(
                     onClick = viewModel::confirmNewPreset,
                     enabled = state.canConfirmNewPreset,
-                    style = MillenniumButtonStyle.Primary) { Text(stringResource(Res.string.player_equalizer_save)) }
+                    style = MillenniumButtonStyle.Primary) {
+                    Text(
+                        stringResource(Res.string.player_equalizer_save),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }) {
         MillenniumTextField(
@@ -281,55 +341,66 @@ private fun NewPresetDialog(state: EqualizerUiState, viewModel: EqualizerViewMod
 private fun GraphicEqualizer(state: EqualizerUiState, viewModel: EqualizerViewModel) {
     val min = formatScaleDb(state.gainRange.start)
     val max = formatScaleDb(state.gainRange.endInclusive)
-    Row(
-        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-        // dB scale, aligned with the slider tracks.
-        Column(
-            modifier = Modifier.padding(top = LABEL_HEIGHT, bottom = LABEL_HEIGHT),
-            horizontalAlignment = Alignment.End) {
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        val scrollBands = maxWidth < 480.dp
+        val bandScroll = rememberScrollState()
+        Row(
+            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            // dB scale, aligned with the slider tracks.
             Column(
-                modifier = Modifier.height(SLIDER_LENGTH),
-                verticalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.padding(top = LABEL_HEIGHT, bottom = LABEL_HEIGHT),
                 horizontalAlignment = Alignment.End) {
-                ScaleLabel(stringResource(Res.string.player_equalizer_gain_db, max))
-                ScaleLabel(stringResource(Res.string.player_equalizer_gain_db, "0"))
-                ScaleLabel(stringResource(Res.string.player_equalizer_gain_db, min))
+                Column(
+                    modifier = Modifier.height(SLIDER_LENGTH),
+                    verticalArrangement = Arrangement.SpaceBetween,
+                    horizontalAlignment = Alignment.End) {
+                    ScaleLabel(stringResource(Res.string.player_equalizer_gain_db, max))
+                    ScaleLabel(stringResource(Res.string.player_equalizer_gain_db, "0"))
+                    ScaleLabel(stringResource(Res.string.player_equalizer_gain_db, min))
+                }
             }
-        }
 
-        BandColumn(
-            value = state.preampDb,
-            valueLabel = state.preampLabel,
-            caption = stringResource(Res.string.player_equalizer_preamp_short),
-            accessibilityLabel = stringResource(Res.string.player_equalizer_preamp),
-            state = state,
-            onChange = viewModel::setPreamp,
-            modifier = Modifier.weight(1f))
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .then(if (scrollBands) Modifier.horizontalScroll(bandScroll) else Modifier),
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                BandColumn(
+                    value = state.preampDb,
+                    valueLabel = state.preampLabel,
+                    caption = stringResource(Res.string.player_equalizer_preamp_short),
+                    accessibilityLabel = stringResource(Res.string.player_equalizer_preamp),
+                    state = state,
+                    onChange = viewModel::setPreamp,
+                    modifier = if (scrollBands) Modifier.width(44.dp) else Modifier.weight(1f))
 
-        Box(
-            Modifier
-                .padding(vertical = LABEL_HEIGHT)
-                .width(1.dp)
-                .fillMaxHeight()
-                .background(AppTheme.colors.outlineVariant))
+                Box(
+                    Modifier
+                        .padding(vertical = LABEL_HEIGHT)
+                        .width(1.dp)
+                        .fillMaxHeight()
+                        .background(AppTheme.colors.outlineVariant))
 
-        state.bands.forEach { band ->
-            val fullFrequency = stringResource(
-                if (band.kilohertz) Res.string.player_equalizer_frequency_khz else Res.string.player_equalizer_frequency_hz,
-                band.frequency)
-            BandColumn(
-                value = band.gainDb,
-                valueLabel = band.gainLabel,
-                caption = if (band.kilohertz) {
-                    stringResource(Res.string.player_equalizer_frequency_khz_short, band.frequency)
-                } else {
-                    band.frequency
-                },
-                accessibilityLabel = stringResource(Res.string.player_equalizer_band_label, fullFrequency),
-                state = state,
-                onChange = { viewModel.setBandGain(band.index, it) },
-                modifier = Modifier.weight(1f))
+                state.bands.forEach { band ->
+                    val fullFrequency = stringResource(
+                        if (band.kilohertz) Res.string.player_equalizer_frequency_khz else Res.string.player_equalizer_frequency_hz,
+                        band.frequency)
+                    BandColumn(
+                        value = band.gainDb,
+                        valueLabel = band.gainLabel,
+                        caption = if (band.kilohertz) {
+                            stringResource(Res.string.player_equalizer_frequency_khz_short, band.frequency)
+                        } else {
+                            band.frequency
+                        },
+                        accessibilityLabel = stringResource(Res.string.player_equalizer_band_label, fullFrequency),
+                        state = state,
+                        onChange = { viewModel.setBandGain(band.index, it) },
+                        modifier = if (scrollBands) Modifier.width(44.dp) else Modifier.weight(1f))
+                }
+            }
         }
     }
 }

@@ -286,9 +286,6 @@ private fun AdaptiveMenuTile(
     textStyle: androidx.compose.ui.text.TextStyle,
     minimumHeight: Dp,
     onClick: () -> Unit) {
-    if (item.dividerBefore) {
-        MillenniumSeparator(modifier = Modifier.padding(vertical = 4.dp))
-    }
     val contentColor = if (item.enabled) AppTheme.colors.onSurface
     else AppTheme.colors.onSurface.copy(alpha = 0.38f)
     MillenniumListTile(

@@ -184,12 +184,26 @@ internal fun SetupPanel(
                 selected = state.setupMode == JamSetupMode.Create,
                 onClick = { onMode(JamSetupMode.Create) },
                 shape = MillenniumSegmentedButtonDefaults.itemShape(0, 2)
-            ) { Text(stringResource(Res.string.jam_setup_create_tab)) }
+            ) {
+                Text(
+                    stringResource(Res.string.jam_setup_create_tab),
+                    singleLine = true,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
             MillenniumSegmentedButton(
                 selected = state.setupMode == JamSetupMode.Join,
                 onClick = { onMode(JamSetupMode.Join) },
                 shape = MillenniumSegmentedButtonDefaults.itemShape(1, 2)
-            ) { Text(stringResource(Res.string.jam_setup_join_tab)) }
+            ) {
+                Text(
+                    stringResource(Res.string.jam_setup_join_tab),
+                    singleLine = true,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
         if (state.setupMode == JamSetupMode.Create) {
             SharedRoomIllustration(Modifier.fillMaxWidth().height(100.dp))
@@ -376,14 +390,24 @@ internal fun SessionPanel(
                     modifier = Modifier.weight(1f),
                     style = MillenniumButtonStyle.Secondary
                 ) {
-                    Text(stringResource(if (state.codeCopied) Res.string.jam_invite_copied else Res.string.jam_invite_copy))
+                    Text(
+                        stringResource(if (state.codeCopied) Res.string.jam_invite_copied else Res.string.jam_invite_copy),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
                 if (state.supportsNativeShare) MillenniumButton(
                     onClick = onShare,
                     modifier = Modifier.weight(1f),
                     style = MillenniumButtonStyle.Secondary
                 ) {
-                    Text(stringResource(Res.string.jam_invite_share))
+                    Text(
+                        stringResource(Res.string.jam_invite_share),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         }

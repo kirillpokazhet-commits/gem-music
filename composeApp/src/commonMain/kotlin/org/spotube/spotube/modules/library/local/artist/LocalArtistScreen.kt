@@ -18,6 +18,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.spotube.millennium.composables.MillenniumCircularProgress
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
+import org.spotube.spotube.core.ui.theming.appBackground
 import org.spotube.spotube.modules.library.local.LocalCollectionScreen
 import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.User
@@ -27,11 +28,11 @@ import spotube.composeapp.generated.resources.*
 fun LocalArtistScreen(artistName: String, viewModel: LocalArtistViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     when (val current = state) {
-        LocalArtistUiState.Loading -> Column {
+        LocalArtistUiState.Loading -> Column(Modifier.fillMaxSize().appBackground()) {
             ApplicationMainBar(backButton = true)
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { MillenniumCircularProgress(size = 40.dp) }
         }
-        LocalArtistUiState.NotFound -> Column {
+        LocalArtistUiState.NotFound -> Column(Modifier.fillMaxSize().appBackground()) {
             ApplicationMainBar(backButton = true)
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(stringResource(Res.string.local_artist_not_found))

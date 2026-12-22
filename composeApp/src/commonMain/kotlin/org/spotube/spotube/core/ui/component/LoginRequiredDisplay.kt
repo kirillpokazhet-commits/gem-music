@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Text
 import compose.icons.FeatherIcons
@@ -97,7 +98,11 @@ fun LoginRequiredDisplay(
                     imageVector = FeatherIcons.LogIn,
                     contentDescription = null,
                     modifier = Modifier.padding(end = 8.dp).size(look.buttonIconSize))
-                Text(stringResource(Res.string.login_required_action))
+                Text(
+                    text = stringResource(Res.string.login_required_action),
+                    singleLine = true,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis)
             }
         }
     }

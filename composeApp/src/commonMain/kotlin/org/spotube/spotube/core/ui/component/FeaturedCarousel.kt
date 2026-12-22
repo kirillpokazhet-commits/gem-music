@@ -71,7 +71,9 @@ import dev.chrisbanes.haze.blur.hazeBlur
 import dev.chrisbanes.haze.hazeSource
 import dev.chrisbanes.haze.rememberHazeState
 import org.spotube.plugin_interfaces.plugin_apis.metadata.browse.MetadataBrowseItem
+import org.spotube.spotube.core.audioplayer.AudioPlayerInterface
 import org.spotube.spotube.core.audioplayer.AudioPlayerQueue
+import org.spotube.spotube.core.audioplayer.PlayerState
 import org.spotube.spotube.core.audioplayer.QueueCollectionEntry
 import org.spotube.spotube.core.audioplayer.QueueEntry
 import org.spotube.spotube.core.navigation.NavigationCommands
@@ -155,7 +157,9 @@ private fun FeaturedCarouselCard(
     modifier: Modifier = Modifier,
     onScrollToCenter: () -> Unit = { }) {
     val navigationCommands = koinInject<NavigationCommands>()
+    val audioPlayer = koinInject<AudioPlayerInterface>()
     val audioPlayerQueue = koinInject<AudioPlayerQueue>()
+    val scope = rememberCoroutineScope()
 
     val hazeState = rememberHazeState()
     val look = AppComponents.slot(ContentSlots.FeaturedCarousel)[AppState.Default]
@@ -204,7 +208,16 @@ private fun FeaturedCarouselCard(
                         )
                     )
 
-                    is MetadataBrowseItem.Track -> {}
+                    is MetadataBrowseItem.Track -> {
+                        scope.launch {
+                            audioPlayerQueue.load(
+                                entries = listOf(QueueEntry.StreamingTrack(track = item.data, url = "")),
+                                autoPlay = true,
+                                startPosition = 0,
+                                collectionEntry = null
+                            )
+                        }
+                    }
                     else -> {}
                 }
             }
@@ -275,6 +288,7 @@ private fun FeaturedCarouselCard(
 
             FeaturedPlayButton(
                 item = item,
+                audioPlayer = audioPlayer,
                 audioPlayerQueue = audioPlayerQueue,
                 navigationCommands = navigationCommands,
                 enabled = isCentered,
@@ -296,6 +310,7 @@ private fun FeaturedCarouselCard(
 @Composable
 private fun FeaturedPlayButton(
     item: MetadataBrowseItem,
+    audioPlayer: AudioPlayerInterface,
     audioPlayerQueue: AudioPlayerQueue,
     navigationCommands: NavigationCommands,
     remotePlaybackController: RemotePlaybackController = koinInject(),
@@ -303,23 +318,25 @@ private fun FeaturedPlayButton(
     modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     val currentCollectionEntry by audioPlayerQueue.currentCollectionEntryFlow.collectAsStateWithLifecycle()
+    val playerState by audioPlayer.playerStateFlow.collectAsStateWithLifecycle()
     val busyCollections by remotePlaybackController.busyCollections.collectAsStateWithLifecycle()
     val look = AppComponents.slot(ContentSlots.FeaturedCarousel)[AppState.Default]
 
     when (item) {
         is MetadataBrowseItem.Album -> {
             val isPlaying = currentCollectionEntry is QueueCollectionEntry.Album &&
-                    (currentCollectionEntry as QueueCollectionEntry.Album).id == item.data.id
+                    (currentCollectionEntry as QueueCollectionEntry.Album).id == item.data.id &&
+                    playerState == PlayerState.PLAYING
 
             Box(
                 modifier = modifier.size(look.buttonSize),
-                contentAlignment = Alignment.BottomEnd
+                contentAlignment = Alignment.Center
             ) {
                 MillenniumIconButton(
                     style = MillenniumIconButtonStyle.Quiet,
                     onClick = {
                         if (isPlaying) {
-                            navigationCommands.navigateTo(Routes.Album(item.data.id))
+                            scope.launch { audioPlayer.pause() }
                         } else {
                             remotePlaybackController.requestCollectionPlay(
                                 RemoteCollectionType.Album,
@@ -345,17 +362,18 @@ private fun FeaturedPlayButton(
 
         is MetadataBrowseItem.Playlist -> {
             val isPlaying = currentCollectionEntry is QueueCollectionEntry.Playlist &&
-                    (currentCollectionEntry as QueueCollectionEntry.Playlist).id == item.data.id
+                    (currentCollectionEntry as QueueCollectionEntry.Playlist).id == item.data.id &&
+                    playerState == PlayerState.PLAYING
 
             Box(
                 modifier = modifier.size(look.buttonSize),
-                contentAlignment = Alignment.BottomEnd
+                contentAlignment = Alignment.Center
             ) {
                 MillenniumIconButton(
                     style = MillenniumIconButtonStyle.Quiet,
                     onClick = {
                         if (isPlaying) {
-                            navigationCommands.navigateTo(Routes.Playlist(item.data.id))
+                            scope.launch { audioPlayer.pause() }
                         } else {
                             remotePlaybackController.requestCollectionPlay(
                                 RemoteCollectionType.Playlist,
@@ -382,23 +400,30 @@ private fun FeaturedPlayButton(
         is MetadataBrowseItem.Track -> {
             val queueEntry = QueueEntry.StreamingTrack(track = item.data, url = "")
             val currentTrack by audioPlayerQueue.currentQueueEntryFlow.collectAsStateWithLifecycle()
-            val isPlaying =
+            val isCurrentTrack =
                 currentTrack is QueueEntry.StreamingTrack && (currentTrack as QueueEntry.StreamingTrack).track.id ==
                         item.data.id
+            val isPlaying = isCurrentTrack && playerState == PlayerState.PLAYING
 
             Box(
                 modifier = modifier.size(look.buttonSize),
-                contentAlignment = Alignment.BottomEnd
+                contentAlignment = Alignment.Center
             ) {
                 MillenniumIconButton(
                     style = MillenniumIconButtonStyle.Quiet,
                     onClick = {
                         scope.launch {
-                            audioPlayerQueue.load(
-                                entries = listOf(queueEntry),
-                                autoPlay = true,
-                                startPosition = 0,
-                                collectionEntry = null)
+                            if (isPlaying) {
+                                audioPlayer.pause()
+                            } else if (isCurrentTrack) {
+                                audioPlayer.play()
+                            } else {
+                                audioPlayerQueue.load(
+                                    entries = listOf(queueEntry),
+                                    autoPlay = true,
+                                    startPosition = 0,
+                                    collectionEntry = null)
+                            }
                         }
                     },
                     enabled = enabled

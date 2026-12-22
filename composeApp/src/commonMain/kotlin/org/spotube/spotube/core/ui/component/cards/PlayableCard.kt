@@ -146,7 +146,7 @@ fun PlayableCard(
                 onClick,
                 onPlay,
                 onAddToQueue,
-                Modifier,
+                Modifier.fillMaxWidth(),
                 sharedElementKey,
                 playLoading = playLoading,
                 addToQueueLoading = addToQueueLoading,
@@ -178,13 +178,27 @@ fun PlayableCard(
     val artworkTheme = AppComponents.slot(AppSlots.MediaCardArtwork)[AppState.Default]
     val infoTheme = AppComponents.slot(AppSlots.MediaCardInfo)[AppState.Default]
 
-    Box(modifier = modifier) {
     MediaCardSurface(
-        modifier = Modifier,
+        modifier = modifier,
         onClick = onClick ?: onPlay,
         interactive = onClick != null || onPlay != null || onAddToQueue != null,
         onLongClick = onLongClickAction,
-        onRightClick = onRightClickAction
+        onRightClick = onRightClickAction,
+        overlay = if (hasContextMenu) ({
+            AdaptiveDropdownBottomSheet(
+                expanded = menuOpen,
+                onExpandedChange = {
+                    menuOpen = it
+                    if (!it) menuOffset = null
+                },
+                items = menuItems,
+                passThroughOutsideClicks = true,
+                modifier = menuOffset?.let { point ->
+                    Modifier.offset { IntOffset(point.x.roundToInt(), point.y.roundToInt()) }
+                } ?: Modifier,
+                trigger = { Spacer(Modifier.size(1.dp)) }
+            )
+        }) else null
     ) { _ ->
         Column(modifier = Modifier.fillMaxWidth()) {
             Box(modifier = Modifier.fillMaxWidth().shimmerApply()) {
@@ -223,23 +237,6 @@ fun PlayableCard(
                 }
             }
         }
-
-    }
-    if (hasContextMenu) {
-        AdaptiveDropdownBottomSheet(
-            expanded = menuOpen,
-            onExpandedChange = {
-                menuOpen = it
-                if (!it) menuOffset = null
-            },
-            items = menuItems,
-            passThroughOutsideClicks = true,
-            modifier = menuOffset?.let { point ->
-                Modifier.offset { IntOffset(point.x.roundToInt(), point.y.roundToInt()) }
-            } ?: Modifier,
-            trigger = { Spacer(Modifier.size(1.dp)) }
-        )
-    }
     }
 }
 

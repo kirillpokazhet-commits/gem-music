@@ -29,6 +29,7 @@ import org.spotube.spotube.core.ui.theming.AppTheme
 import com.composeunstyled.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mikepenz.markdown.m3.Markdown
 import org.jetbrains.compose.resources.stringResource
@@ -79,10 +80,18 @@ fun PluginUpdateDialog(
         MillenniumButton(
             onClick = onIgnore,
             style = MillenniumButtonStyle.Secondary) {
-            Text(stringResource(Res.string.update_action_ignore))
+            Text(
+                text = stringResource(Res.string.update_action_ignore),
+                singleLine = true,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
         }
         MillenniumButton(onClick = onUpdate) {
-            Text(stringResource(Res.string.update_action_update))
+            Text(
+                text = stringResource(Res.string.update_action_update),
+                singleLine = true,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
         }
     }
 }

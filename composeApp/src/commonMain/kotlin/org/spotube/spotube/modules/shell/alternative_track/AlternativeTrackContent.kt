@@ -113,7 +113,7 @@ fun AlternativeTrackContent(
                         start = 12.dp,
                         top = 8.dp,
                         bottom = 8.dp,
-                        end = if (hasSearchText) 68.dp else 40.dp
+                        end = if (hasSearchText) 80.dp else 44.dp
                     ),
                     modifier = Modifier
                         .fillMaxWidth()
@@ -141,7 +141,7 @@ fun AlternativeTrackContent(
                                 searchState.clearText()
                                 viewModel.searchAlternatives("")
                             },
-                            modifier = Modifier.size(30.dp),
+                            modifier = Modifier.size(36.dp),
                             style = MillenniumIconButtonStyle.Quiet
                         ) {
                             AppIcon(
@@ -153,7 +153,7 @@ fun AlternativeTrackContent(
                     }
                     MillenniumIconButton(
                         onClick = { viewModel.searchAlternatives(searchState.text.toString()) },
-                        modifier = Modifier.size(30.dp),
+                        modifier = Modifier.size(36.dp),
                         style = MillenniumIconButtonStyle.Quiet
                     ) {
                         AppIcon(

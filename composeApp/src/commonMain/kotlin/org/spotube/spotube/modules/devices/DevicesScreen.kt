@@ -300,13 +300,23 @@ private fun LazyItemScope.ConnectedDeviceCard(
                 loading = device.isDisconnecting,
                 style = MillenniumButtonStyle.Secondary
             ) {
-                Text(stringResource(Res.string.devices_disconnect))
+                Text(
+                    stringResource(Res.string.devices_disconnect),
+                    singleLine = true,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
             MillenniumButton(
                 onClick = onOpenRemote,
                 style = MillenniumButtonStyle.Primary
             ) {
-                Text(stringResource(Res.string.devices_open_remote))
+                Text(
+                    stringResource(Res.string.devices_open_remote),
+                    singleLine = true,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }

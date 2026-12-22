@@ -31,20 +31,24 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.composeunstyled.Text
-import org.spotube.millennium.composables.MillenniumDropdownMenu
+import com.composeunstyled.currentWindowWidthBreakpoint
+import org.spotube.millennium.adaptive.WindowBreakpoints
 import org.spotube.millennium.composables.MillenniumCard
-import org.spotube.millennium.composables.MillenniumDropdownMenuItem
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
 import org.spotube.millennium.composables.MillenniumListTile
 import org.spotube.millennium.composables.MillenniumSeparator
+import org.spotube.spotube.core.ui.component.AdaptiveDropdownBottomSheet
+import org.spotube.spotube.core.ui.component.AdaptiveMenuItem
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
 import org.spotube.spotube.core.ui.component.CollectionDetails
 import org.spotube.spotube.core.ui.component.cards.MediaArtwork
 import org.spotube.spotube.core.ui.theming.AppIcon
 import org.spotube.spotube.core.ui.theming.AppTheme
+import org.spotube.spotube.core.ui.theming.appBackground
 import org.spotube.spotube.core.ui.theming.engine.AppComponents
 import org.spotube.spotube.core.ui.theming.engine.AppState
 import org.spotube.spotube.core.ui.theming.engine.ContentSlots
@@ -105,10 +109,11 @@ fun LocalCollectionScreen(
 ) {
     val listState = rememberLazyListState()
     val collapsed by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 400 } }
-    Column(Modifier.fillMaxSize()) {
+    val showIndex = currentWindowWidthBreakpoint() isAtLeast WindowBreakpoints.Expanded
+    Column(Modifier.fillMaxSize().appBackground()) {
         if (showTopBar) ApplicationMainBar(
             backButton = true,
-            title = { if (collapsed) Text(title) },
+            title = { if (collapsed) Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             actions = {
                 if (collapsed) MillenniumIconButton(onClick = onPlay, style = MillenniumIconButtonStyle.Quiet) {
                     AppIcon(
@@ -154,7 +159,7 @@ fun LocalCollectionScreen(
                     Box(Modifier.fillMaxWidth()) {
                         Column {
                             if (index > 0) MillenniumSeparator()
-                            LocalCollectionTrackRow(index + 1, track, onTrackClick, onRemoveTrack)
+                            LocalCollectionTrackRow(index + 1, track, showIndex, onTrackClick, onRemoveTrack)
                         }
                     }
                 }
@@ -173,6 +178,7 @@ fun LocalCollectionScreen(
 private fun LocalCollectionTrackRow(
     index: Int,
     track: LocalCollectionTrack,
+    showIndex: Boolean,
     onTrackClick: (String) -> Unit,
     onRemoveTrack: ((String) -> Unit)?
 ) {
@@ -182,35 +188,35 @@ private fun LocalCollectionTrackRow(
         background = look.background,
         leading = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(look.leadingSpacing)) {
-                Box(Modifier.width(look.indexWidth), contentAlignment = Alignment.Center) {
-                    Text(index.toString(), style = look.indexStyle, textAlign = TextAlign.Center)
+                if (showIndex) {
+                    Box(Modifier.width(look.indexWidth), contentAlignment = Alignment.Center) {
+                        Text(index.toString(), style = look.indexStyle, textAlign = TextAlign.Center)
+                    }
                 }
                 MediaArtwork(track.artwork, track.title, Modifier.size(look.artworkSize), shape = look.artworkShape)
             }
         },
-        title = { Text(track.title, style = look.titleStyle, maxLines = 1) },
-        subtitle = track.subtitle?.let { subtitle -> { Text(subtitle, style = look.artistStyle, maxLines = 1) } },
+        title = { Text(track.title, style = look.titleStyle, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        subtitle = track.subtitle?.let { subtitle -> { Text(subtitle, style = look.artistStyle, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
         trailing = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(look.trailingSpacing)) {
                 track.durationLabel?.let { Text(it, style = look.durationStyle) }
                 if (onRemoveTrack != null) {
                     // The destructive action is tucked into the row's options, not shown beside every title.
-                    var expanded by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
-                    MillenniumDropdownMenu(
-                        expanded = expanded,
-                        onExpandedChange = { expanded = it },
-                        anchor = {
-                            MillenniumIconButton(onClick = { expanded = true }, style = MillenniumIconButtonStyle.Quiet) {
+                    val removeLabel = stringResource(Res.string.local_playlist_remove_track)
+                    AdaptiveDropdownBottomSheet(
+                        items = listOf(
+                            AdaptiveMenuItem(
+                                label = removeLabel,
+                                onClick = { onRemoveTrack(track.path) }
+                            )
+                        ),
+                        trigger = { open ->
+                            MillenniumIconButton(onClick = open, style = MillenniumIconButtonStyle.Quiet) {
                                 AppIcon(Iconsax.Iconsax3DotsMore, stringResource(Res.string.player_more_options_content_description))
                             }
                         }
-                    ) {
-                        MillenniumDropdownMenuItem(
-                            onClick = { onRemoveTrack(track.path); expanded = false },
-                            destructive = true,
-                            label = { Text(stringResource(Res.string.local_playlist_remove_track)) }
-                        )
-                    }
+                    )
                 }
             }
         }

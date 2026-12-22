@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composeunstyled.Text
@@ -34,6 +35,7 @@ import org.spotube.spotube.core.navigation.NavigationCommands
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
 import org.spotube.spotube.core.ui.theming.AppIcon
 import org.spotube.spotube.core.ui.theming.AppTheme
+import org.spotube.spotube.core.ui.theming.appBackground
 import org.spotube.spotube.modules.library.local.LocalCollectionScreen
 import org.spotube.spotube.modules.library.local.decodeLocalCoverBase64
 import org.spotube.spotube.modules.library.playlist.PlaylistFormData
@@ -57,11 +59,11 @@ fun LocalPlaylistScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     when (val current = state) {
-        LocalPlaylistUiState.Loading -> Column {
+        LocalPlaylistUiState.Loading -> Column(Modifier.fillMaxSize().appBackground()) {
             ApplicationMainBar(backButton = true)
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { MillenniumCircularProgress(size = 40.dp) }
         }
-        LocalPlaylistUiState.NotFound -> Column {
+        LocalPlaylistUiState.NotFound -> Column(Modifier.fillMaxSize().appBackground()) {
             ApplicationMainBar(backButton = true)
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(stringResource(Res.string.local_playlist_not_found))
@@ -118,7 +120,11 @@ fun LocalPlaylistScreen(
                 footer = {
                     MillenniumButton(onClick = viewModel::showAddTracks, style = MillenniumButtonStyle.Secondary) {
                         AppIcon(Iconsax.IconsaxAddSquare, contentDescription = null)
-                        Text(stringResource(Res.string.playlist_add_tracks_button))
+                        Text(
+                            text = stringResource(Res.string.playlist_add_tracks_button),
+                            singleLine = true,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis)
                     }
                 },
                 emptyContent = {
@@ -167,10 +173,18 @@ fun LocalPlaylistScreen(
                 description = { Text(stringResource(Res.string.local_playlist_delete_message, playlist.name)) }
             ) {
                 MillenniumButton(onClick = viewModel::cancelDelete, style = MillenniumButtonStyle.Secondary) {
-                    Text(stringResource(Res.string.common_cancel))
+                    Text(
+                        text = stringResource(Res.string.common_cancel),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis)
                 }
                 MillenniumButton(onClick = viewModel::deletePlaylist, style = MillenniumButtonStyle.Danger) {
-                    Text(stringResource(Res.string.local_playlist_delete))
+                    Text(
+                        text = stringResource(Res.string.local_playlist_delete),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis)
                 }
             }
         }

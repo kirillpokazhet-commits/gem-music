@@ -112,7 +112,7 @@ data class UserSettings(
 
     // Desktop
     val minimizeToTray: Boolean = false,
-    val discordRichPresence: Boolean = true,
+    val discordRichPresence: Boolean = false,
 
     // Updates
     val autoCheckForUpdates: Boolean = true,

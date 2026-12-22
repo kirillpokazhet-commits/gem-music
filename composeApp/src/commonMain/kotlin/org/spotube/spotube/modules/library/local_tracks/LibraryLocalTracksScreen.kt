@@ -225,15 +225,18 @@ internal fun LocalTracksBreadcrumb(
                 MillenniumButton(
                     onClick = onNavigateUp,
                     style = MillenniumButtonStyle.Quiet,
-                    modifier = Modifier.height(28.dp)
+                    modifier = Modifier.height(36.dp)
                         .semantics { contentDescription = backDescription },
-                    padding = PaddingValues(0.dp),
-                    minSize = DpSize(0.dp, 28.dp),
+                    padding = PaddingValues(horizontal = 4.dp),
+                    minSize = DpSize(0.dp, 36.dp),
                     foreground = AppTheme.colors.primary
                 ) {
                     Text(
                         stringResource(Res.string.library_local_folders),
-                        style = AppTheme.typography.labelSmall
+                        style = AppTheme.typography.labelSmall,
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
                 AppIcon(
@@ -280,7 +283,7 @@ internal fun LocalTracksBreadcrumb(
         if (state.isRefreshing) MillenniumSpokeSpinner(size = 14.dp)
         if (state.currentFolderPath == null && onManageFolders != null) MillenniumIconButton(
             onClick = onManageFolders,
-            modifier = Modifier.size(40.dp), style = MillenniumIconButtonStyle.Quiet
+            modifier = Modifier.size(44.dp), style = MillenniumIconButtonStyle.Quiet
         ) {
             AppIcon(
                 Iconsax.IconsaxFolderAdd,
@@ -290,7 +293,7 @@ internal fun LocalTracksBreadcrumb(
         }
         if (state.currentFolderPath != null) MillenniumIconButton(
             onClick = onPlayFolder, enabled = state.canPlayFolder,
-            modifier = Modifier.size(40.dp), style = MillenniumIconButtonStyle.Quiet
+            modifier = Modifier.size(44.dp), style = MillenniumIconButtonStyle.Quiet
         ) {
             AppIcon(
                 Iconsax.IconsaxPlay,

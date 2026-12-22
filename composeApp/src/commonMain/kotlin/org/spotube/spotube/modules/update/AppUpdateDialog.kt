@@ -17,8 +17,13 @@
 
 package org.spotube.spotube.modules.update
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import com.composeunstyled.Text
 import com.mikepenz.markdown.m3.Markdown
 import org.jetbrains.compose.resources.stringResource
@@ -45,6 +50,7 @@ fun AppUpdateDialog(
     MillenniumAlertDialog(
         visible = true,
         onDismissRequest = onDismiss,
+        modifier = Modifier.windowInsetsPadding(WindowInsets.safeDrawing),
         title = { Text(stringResource(Res.string.app_update_dialog_title, update.tag)) },
         content = {
             if (update.releaseNotesMarkdown.isNotBlank()) {
@@ -58,10 +64,18 @@ fun AppUpdateDialog(
         MillenniumButton(
             onClick = onIgnore,
             style = MillenniumButtonStyle.Secondary) {
-            Text(stringResource(Res.string.update_action_ignore))
+            Text(
+                text = stringResource(Res.string.update_action_ignore),
+                singleLine = true,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
         }
         MillenniumButton(onClick = onUpdate) {
-            Text(stringResource(Res.string.update_action_update))
+            Text(
+                text = stringResource(Res.string.update_action_update),
+                singleLine = true,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
         }
     }
 }

@@ -522,6 +522,12 @@ fun TrackList(
         }
     }
 
+    val hasCardContent = visibleTracks.isNotEmpty() ||
+        (isLoading && tracks.isEmpty()) ||
+        error != null ||
+        (showEmptyMessage && !isLoading) ||
+        isLoadingNextPage
+
     if (scrollable) {
         val layoutDirection = androidx.compose.ui.platform.LocalLayoutDirection.current
         val listContentPadding = PaddingValues(
@@ -539,11 +545,13 @@ fun TrackList(
                   .padding(horizontal = if (isCompact) 6.dp else 16.dp)) {
             // Rows are separate lazy items (only on-screen ones are composed, #3200), so the card
             // they sit on is drawn once behind the list, spanning the card's laid-out items.
-            MillenniumCard(
-                modifier = Modifier
-                    .matchParentSize()
-                    .trackCardBounds(listState, with(density) { cardLook.outerPadding.roundToPx() }),
-                contentPadding = PaddingValues(0.dp)) {}
+            if (hasCardContent) {
+                MillenniumCard(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .trackCardBounds(listState, with(density) { cardLook.outerPadding.roundToPx() }),
+                    contentPadding = PaddingValues(0.dp)) {}
+            }
             // No arrangement spacing: it would also open gaps between the card's rows. The 2.dp
             // gaps around the card are applied to the items before and after it instead.
             LazyColumn(
@@ -557,24 +565,26 @@ fun TrackList(
                 if (!simplified) {
                     item { Box(Modifier.padding(bottom = 2.dp)) { filterSortRow() } }
                 }
-                item(key = TrackCardTopKey) {
-                    Spacer(Modifier.fillMaxWidth().height(cardLook.outerPadding + cardLook.innerPadding))
-                }
-                // Plugin ids can repeat (the same track twice in a playlist).
-                val rowKeys = uniqueLazyKeys(visibleTracks) { it.id }
-                items(visibleTracks.size, key = { TrackCardRowKeyPrefix + rowKeys[it] }) { displayedIndex ->
-                    Column(Modifier.fillMaxWidth()) {
-                        if (displayedIndex > 0) {
-                            MillenniumSeparator()
-                        }
-                        trackRow(displayedIndex, visibleTracks[displayedIndex])
+                if (hasCardContent) {
+                    item(key = TrackCardTopKey) {
+                        Spacer(Modifier.fillMaxWidth().height(cardLook.outerPadding + cardLook.innerPadding))
                     }
-                }
-                item(key = TrackCardFooterKey) {
-                    Column(Modifier.fillMaxWidth()) { trackCardFooter() }
-                }
-                item(key = TrackCardBottomKey) {
-                    Spacer(Modifier.fillMaxWidth().height(cardLook.innerPadding + cardLook.outerPadding))
+                    // Plugin ids can repeat (the same track twice in a playlist).
+                    val rowKeys = uniqueLazyKeys(visibleTracks) { it.id }
+                    items(visibleTracks.size, key = { TrackCardRowKeyPrefix + rowKeys[it] }) { displayedIndex ->
+                        Column(Modifier.fillMaxWidth()) {
+                            if (displayedIndex > 0) {
+                                MillenniumSeparator()
+                            }
+                            trackRow(displayedIndex, visibleTracks[displayedIndex])
+                        }
+                    }
+                    item(key = TrackCardFooterKey) {
+                        Column(Modifier.fillMaxWidth()) { trackCardFooter() }
+                    }
+                    item(key = TrackCardBottomKey) {
+                        Spacer(Modifier.fillMaxWidth().height(cardLook.innerPadding + cardLook.outerPadding))
+                    }
                 }
                 if (footerContent != null) {
                     item {
@@ -629,7 +639,9 @@ fun TrackList(
                         onTrackOptionsAction(track, action)
                         selectedTrackForOptions = null
                     },
-                    onAlbumClick = { track.album?.let { onAlbumClick(it) } })
+                    onAlbumClick = { track.album?.let { onAlbumClick(it) } },
+                    isInJam = isInJam,
+                    isJamGuest = isJamGuest)
             }
         }
     }
@@ -869,6 +881,7 @@ private fun ArtistChips(
         modifier = Modifier.fillMaxWidth()) {
         visibleArtists.forEachIndexed { index, artist ->
             Row(
+                modifier = Modifier.weight(1f, fill = false),
                 verticalAlignment = Alignment.CenterVertically) {
                 val interactionSource = remember { MutableInteractionSource() }
                 val isHovered by interactionSource.collectIsHoveredAsState()
@@ -881,6 +894,7 @@ private fun ArtistChips(
                     overflow = TextOverflow.Ellipsis,
                     textDecoration = if (isHovered || isPressed) TextDecoration.Underline else null,
                     modifier = Modifier
+                        .weight(1f, fill = false)
                         .clickable(
                         indication = null,
                         interactionSource = interactionSource

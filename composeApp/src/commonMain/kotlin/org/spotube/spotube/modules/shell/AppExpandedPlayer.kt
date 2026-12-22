@@ -307,18 +307,6 @@ fun AppExpandedPlayer(
         }
     }
 
-    LaunchedEffect(moreOptionsSheetState.bottomSheetState.currentDetent) {
-        if (moreOptionsSheetState.bottomSheetState.currentDetent == SheetDetent.Hidden) {
-            playerOptionsViewModel.dismissMoreOptionsSheet()
-        }
-    }
-
-    LaunchedEffect(playerOptionsUiState.isMoreOptionsSheetOpen) {
-        if (playerOptionsUiState.isMoreOptionsSheetOpen) {
-            moreOptionsSheetState.animateTo(SheetDetent.FullyExpanded)
-        }
-    }
-
     LaunchedEffect(currentTrack?.id, currentDownload?.status) {
         val status = currentDownload?.status ?: return@LaunchedEffect
         if (status == previousDownloadStatus) return@LaunchedEffect
@@ -739,7 +727,9 @@ fun AppExpandedPlayer(
 
         MillenniumSnackbarHost(
             hostState = snackbarHostState,
-            modifier = Modifier.align(Alignment.BottomCenter)
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
         )
     }
 }

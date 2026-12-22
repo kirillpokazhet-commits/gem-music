@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -47,12 +48,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
 import org.spotube.spotube.modules.welcome.pages.AppearancePage
 import org.spotube.spotube.modules.welcome.pages.BrandingPage
-import org.spotube.spotube.modules.welcome.pages.DonationPage
 import org.spotube.spotube.modules.welcome.pages.HowItWorksPage
 import org.spotube.spotube.modules.welcome.pages.PluginsPage
 import org.spotube.spotube.resources.iconsax.Iconsax
@@ -79,7 +80,7 @@ fun WelcomeScreen(viewModel: WelcomeViewModel) {
     WelcomeTheme {
         Box(Modifier.fillMaxSize()) {
             WelcomeBackground()
-            Column(modifier = Modifier.fillMaxSize()) {
+            Column(modifier = Modifier.fillMaxSize().navigationBarsPadding()) {
                 ApplicationMainBar(
                     title = {
                         WelcomeWordmark(
@@ -94,7 +95,10 @@ fun WelcomeScreen(viewModel: WelcomeViewModel) {
                                 style = MillenniumButtonStyle.Quiet) {
                                 Text(
                                     text = stringResource(Res.string.welcome_skip),
-                                    color = AppTheme.colors.onSurfaceVariant)
+                                    color = AppTheme.colors.onSurfaceVariant,
+                                    singleLine = true,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis)
                             }
                         }
                     })
@@ -156,14 +160,9 @@ private fun WelcomeStepSwitcher(
         when (index) {
             0 -> BrandingPage(contentPadding = pagePadding)
 
-            1 -> DonationPage(
-                donations = state.donations,
-                onDonate = viewModel::openDonation,
-                contentPadding = pagePadding)
+            1 -> AppearancePage()
 
-            2 -> AppearancePage()
-
-            3 -> PluginsPage()
+            2 -> PluginsPage()
 
             else -> HowItWorksPage(contentPadding = pagePadding)
         }
@@ -188,7 +187,10 @@ private fun WelcomeActionBar(
                 horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     text = stringResource(state.primaryLabel),
-                    fontWeight = FontWeight.SemiBold)
+                    fontWeight = FontWeight.SemiBold,
+                    singleLine = true,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis)
                 AppIcon(
                     imageVector = if (state.isLastPage) {
                         Iconsax.IconsaxCheckCircle

@@ -49,7 +49,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 
@@ -61,11 +63,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.spotube.plugin_interfaces.plugin_apis.lyrics.LyricsLine
 import org.spotube.spotube.core.ui.component.ApplicationBackButton
+import org.spotube.spotube.core.ui.component.ApplicationMainBar
+import org.spotube.spotube.getPlatform
+import org.spotube.spotube.isDesktop
 import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.IconsaxArrowDown4
 import org.jetbrains.compose.resources.stringResource
@@ -86,6 +92,8 @@ fun LyricsScreen(
     val uiState by viewModel.uiState.collectAsState()
     val colors = MillenniumTheme.colors
 
+    val useDesktopAppBar = onClose == null && getPlatform().isDesktop()
+
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
@@ -98,45 +106,83 @@ fun LyricsScreen(
             )
     ) {
         val isWide = maxWidth >= 840.dp
+        val modeSwitcher: @Composable () -> Unit = {
+            MillenniumSegmentedButtonRow(Modifier.widthIn(max = 280.dp)) {
+                MillenniumSegmentedButton(
+                    selected = uiState.mode == LyricType.SYNCED,
+                    onClick = { viewModel.setMode(LyricType.SYNCED) },
+                    shape = MillenniumSegmentedButtonDefaults.itemShape(0, 2),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        stringResource(Res.string.lyrics_mode_synced),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                MillenniumSegmentedButton(
+                    selected = uiState.mode == LyricType.STATIC,
+                    onClick = { viewModel.setMode(LyricType.STATIC) },
+                    shape = MillenniumSegmentedButtonDefaults.itemShape(1, 2),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text(
+                        stringResource(Res.string.lyrics_mode_plain),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
 
-        Column(Modifier.fillMaxSize()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.width(48.dp), contentAlignment = Alignment.CenterStart) {
-                    if (onClose != null) {
-                        MillenniumIconButton(
-                            onClick = onClose,
-                            style = MillenniumIconButtonStyle.Quiet
-                        ) {
-                            AppIcon(
-                                imageVector = Iconsax.IconsaxArrowDown4,
-                                contentDescription = stringResource(Res.string.common_close)
-                            )
+        Column(
+            Modifier
+                .fillMaxSize()
+                .then(
+                    if (useDesktopAppBar) Modifier
+                    else Modifier.statusBarsPadding().navigationBarsPadding()
+                )
+        ) {
+            if (useDesktopAppBar) {
+                ApplicationMainBar(
+                    backButton = true,
+                    transparent = true,
+                    title = {
+                        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            modeSwitcher()
                         }
-                    } else {
-                        ApplicationBackButton()
                     }
-                }
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    MillenniumSegmentedButtonRow(Modifier.widthIn(max = 280.dp)) {
-                        MillenniumSegmentedButton(
-                            selected = uiState.mode == LyricType.SYNCED,
-                            onClick = { viewModel.setMode(LyricType.SYNCED) },
-                            shape = MillenniumSegmentedButtonDefaults.itemShape(0, 2),
-                            modifier = Modifier.weight(1f)
-                        ) { Text(stringResource(Res.string.lyrics_mode_synced)) }
-                        MillenniumSegmentedButton(
-                            selected = uiState.mode == LyricType.STATIC,
-                            onClick = { viewModel.setMode(LyricType.STATIC) },
-                            shape = MillenniumSegmentedButtonDefaults.itemShape(1, 2),
-                            modifier = Modifier.weight(1f)
-                        ) { Text(stringResource(Res.string.lyrics_mode_plain)) }
+                )
+            } else {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(Modifier.width(48.dp), contentAlignment = Alignment.CenterStart) {
+                        if (onClose != null) {
+                            MillenniumIconButton(
+                                onClick = onClose,
+                                modifier = Modifier.size(44.dp),
+                                style = MillenniumIconButtonStyle.Quiet
+                            ) {
+                                AppIcon(
+                                    imageVector = Iconsax.IconsaxArrowDown4,
+                                    contentDescription = stringResource(Res.string.common_close)
+                                )
+                            }
+                        } else {
+                            ApplicationBackButton()
+                        }
                     }
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                        modeSwitcher()
+                    }
+                    Spacer(Modifier.width(48.dp))
                 }
-                Spacer(Modifier.width(48.dp))
             }
 
             if (isWide) {
@@ -202,16 +248,18 @@ private fun ColumnScope.LyricsBody(uiState: LyricsUiState, viewModel: LyricsView
 @Composable
 private fun CoverArt(url: String, size: Dp, radius: Dp, elevation: Dp, modifier: Modifier = Modifier) {
     val colors = MillenniumTheme.colors
+    val shape = RoundedCornerShape(radius)
     Box(
         modifier = modifier
             .size(size)
             .millenniumSurface(
                 background = appPanelBrush(),
-                shape = RoundedCornerShape(radius),
+                shape = shape,
                 borderColor = colors.border,
                 borderWidth = 1.dp,
                 shadowElevation = elevation
             )
+            .clip(shape)
     ) {
         AsyncImage(
             model = url.takeIf { it.isNotBlank() },

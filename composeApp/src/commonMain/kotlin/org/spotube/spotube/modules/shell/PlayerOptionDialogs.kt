@@ -42,6 +42,8 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -62,6 +64,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.spotube.plugin_interfaces.plugin_apis.audio.AudioStream
@@ -142,6 +145,7 @@ fun PlayerOptionDialogs(viewModel: PlayerOptionsViewModel) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SleepTimerDialog(
     minutes: String,
@@ -183,18 +187,39 @@ private fun SleepTimerDialog(
                 modifier = Modifier.fillMaxWidth())
         }
         MillenniumDialogFooter {
-            if (remainingMs != null) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (remainingMs != null) {
+                    MillenniumButton(
+                        onClick = onCancelTimer,
+                        style = MillenniumButtonStyle.Quiet) {
+                        Text(
+                            stringResource(Res.string.player_sleep_timer_cancel),
+                            singleLine = true,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis)
+                    }
+                }
                 MillenniumButton(
-                    onClick = onCancelTimer,
-                    style = MillenniumButtonStyle.Quiet) { Text(stringResource(Res.string.player_sleep_timer_cancel)) }
-            }
-            MillenniumButton(
-                onClick = onDismiss,
-                style = MillenniumButtonStyle.Secondary) { Text(stringResource(Res.string.common_close)) }
-            MillenniumButton(
-                onClick = onStart,
-                enabled = minutes.toLongOrNull()?.let { it in 1L..600L } == true) {
-                Text(stringResource(Res.string.player_sleep_timer_start))
+                    onClick = onDismiss,
+                    style = MillenniumButtonStyle.Secondary) {
+                    Text(
+                        stringResource(Res.string.common_close),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis)
+                }
+                MillenniumButton(
+                    onClick = onStart,
+                    enabled = minutes.toLongOrNull()?.let { it in 1L..600L } == true) {
+                    Text(
+                        stringResource(Res.string.player_sleep_timer_start),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }
@@ -434,7 +459,7 @@ private fun DetailRow(label: String, value: String?, copyable: Boolean = false) 
         if (copyable) {
             MillenniumIconButton(
                 onClick = { clipboard.setText(AnnotatedString(value)) },
-                modifier = Modifier.size(32.dp),
+                modifier = Modifier.size(40.dp),
                 style = MillenniumIconButtonStyle.Quiet) {
                 AppIcon(
                     imageVector = FeatherIcons.Copy,

@@ -223,7 +223,8 @@ fun AppShell(
             viewModel.bottomOverlayInset(useSidebar, navigationBarInset, chromeUiState)
 
         CompositionLocalProvider(
-            LocalAppShellBottomInset provides bottomOverlayInset,
+            // On desktop, AppLargePlayer sits in a Column below content rather than overlaying it.
+            LocalAppShellBottomInset provides if (useSidebar) 0.dp else bottomOverlayInset,
             LocalAppSnackbarHostState provides snackbarHostState
         ) {
             if (useSidebar) {

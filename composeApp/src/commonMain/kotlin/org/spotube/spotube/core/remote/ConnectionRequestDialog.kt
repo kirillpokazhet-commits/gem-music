@@ -19,9 +19,9 @@ package org.spotube.spotube.core.remote
 
 import org.spotube.millennium.composables.MillenniumAlertDialog
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import org.spotube.spotube.core.ui.theming.AppTheme
 import com.composeunstyled.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -31,7 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.spotube.millennium.composables.MillenniumButton
 import org.spotube.millennium.composables.MillenniumButtonStyle
@@ -44,6 +44,7 @@ import spotube.composeapp.generated.resources.remote_request_deny
 import spotube.composeapp.generated.resources.remote_request_message
 import spotube.composeapp.generated.resources.remote_request_title
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ConnectionRequestDialogHost() {
     val handler: RemoteControlHandler = koinInject()
@@ -67,28 +68,45 @@ fun ConnectionRequestDialogHost() {
                 Text(stringResource(Res.string.remote_request_message, request.deviceName))
             },
             ) {
-                MillenniumButton(
-                    onClick = {
-                        handler.resolveConnectionRequest(request.sessionId, ConnectionRequestResponse.AllowAlways)
-                        pendingRequest = null
-                    },
-                    style = MillenniumButtonStyle.Quiet) {
-                    Text(stringResource(Res.string.remote_request_allow_always))
-                }
-                MillenniumButton(
-                    onClick = {
-                        handler.resolveConnectionRequest(request.sessionId, ConnectionRequestResponse.Deny)
-                        pendingRequest = null
-                    },
-                    style = MillenniumButtonStyle.Secondary) {
-                    Text(stringResource(Res.string.remote_request_deny))
-                }
-                MillenniumButton(
-                    onClick = {
-                        handler.resolveConnectionRequest(request.sessionId, ConnectionRequestResponse.Allow)
-                        pendingRequest = null
-                    }) {
-                    Text(stringResource(Res.string.remote_request_allow))
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    MillenniumButton(
+                        onClick = {
+                            handler.resolveConnectionRequest(request.sessionId, ConnectionRequestResponse.AllowAlways)
+                            pendingRequest = null
+                        },
+                        style = MillenniumButtonStyle.Quiet) {
+                        Text(
+                            stringResource(Res.string.remote_request_allow_always),
+                            singleLine = true,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis)
+                    }
+                    MillenniumButton(
+                        onClick = {
+                            handler.resolveConnectionRequest(request.sessionId, ConnectionRequestResponse.Deny)
+                            pendingRequest = null
+                        },
+                        style = MillenniumButtonStyle.Secondary) {
+                        Text(
+                            stringResource(Res.string.remote_request_deny),
+                            singleLine = true,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis)
+                    }
+                    MillenniumButton(
+                        onClick = {
+                            handler.resolveConnectionRequest(request.sessionId, ConnectionRequestResponse.Allow)
+                            pendingRequest = null
+                        }) {
+                        Text(
+                            stringResource(Res.string.remote_request_allow),
+                            singleLine = true,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
     }

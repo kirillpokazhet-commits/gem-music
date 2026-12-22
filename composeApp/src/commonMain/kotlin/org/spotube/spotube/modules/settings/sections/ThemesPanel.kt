@@ -252,7 +252,13 @@ internal fun ThemeRow(card: ThemeCardUi, onOpen: () -> Unit, onUpdate: () -> Uni
             Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 card.updateVersion?.let { version ->
                     MillenniumButton(onClick = onUpdate) {
-                        Text(stringResource(Res.string.settings_theme_update_available, version))
+                        Text(
+                            stringResource(Res.string.settings_theme_update_available, version),
+                            singleLine = true,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.widthIn(max = 150.dp),
+                        )
                     }
                 }
             }
@@ -274,7 +280,7 @@ private fun ThemeLogo(card: ThemeCardUi, modifier: Modifier = Modifier.fillMaxSi
 
 @Composable
 private fun ThemeCardUi.displayName(): String = when {
-    isModern -> stringResource(Res.string.settings_theme_modern_name)
+    isModern -> stringResource(Res.string.welcome_app_name)
     isMillennium -> stringResource(Res.string.settings_theme_millennium_name)
     else -> name
 }
@@ -314,7 +320,12 @@ private fun ThemeHeader(card: ThemeCardUi) {
 @Composable
 private fun InfoRow(label: String, modifier: Modifier = Modifier, value: @Composable () -> Unit) {
     Row(modifier = modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-        Text(label, style = AppTheme.typography.labelMedium, color = AppTheme.colors.onSurfaceVariant, modifier = Modifier.width(88.dp))
+        Text(
+            label,
+            style = AppTheme.typography.labelMedium,
+            color = AppTheme.colors.onSurfaceVariant,
+            modifier = Modifier.widthIn(min = 88.dp, max = 128.dp),
+        )
         Box(Modifier.weight(1f)) { value() }
     }
 }
@@ -422,14 +433,31 @@ private fun ThemeDetailsDialog(
         MillenniumDialogFooter {
             if (!card.isBuiltin) {
                 MillenniumButton(onClick = onRemove, style = MillenniumButtonStyle.Danger) {
-                    Text(stringResource(Res.string.settings_theme_remove))
+                    Text(
+                        stringResource(Res.string.settings_theme_remove),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
             if (!card.selected) {
-                MillenniumButton(onClick = onSelect) { Text(stringResource(Res.string.settings_theme_select)) }
+                MillenniumButton(onClick = onSelect) {
+                    Text(
+                        stringResource(Res.string.settings_theme_select),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             } else {
                 MillenniumButton(onClick = onDismiss, style = MillenniumButtonStyle.Secondary) {
-                    Text(stringResource(Res.string.settings_theme_close))
+                    Text(
+                        stringResource(Res.string.settings_theme_close),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
         }
@@ -470,7 +498,12 @@ private fun InstallThemeDialog(pending: PendingThemeUi, onConfirm: () -> Unit, o
         }
         MillenniumDialogFooter {
             MillenniumButton(onClick = onCancel, style = MillenniumButtonStyle.Secondary) {
-                Text(stringResource(Res.string.common_cancel))
+                Text(
+                    stringResource(Res.string.common_cancel),
+                    singleLine = true,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             MillenniumButton(onClick = onConfirm) {
                 Text(
@@ -481,6 +514,9 @@ private fun InstallThemeDialog(pending: PendingThemeUi, onConfirm: () -> Unit, o
                             else -> Res.string.settings_theme_install_replace
                         },
                     ),
+                    singleLine = true,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }

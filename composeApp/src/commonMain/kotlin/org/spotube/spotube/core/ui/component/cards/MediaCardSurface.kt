@@ -57,6 +57,7 @@ internal fun MediaCardSurface(
     isBlacklisted: Boolean = false,
     onLongClick: (() -> Unit)? = null,
     onRightClick: ((Offset) -> Unit)? = null,
+    overlay: (@Composable () -> Unit)? = null,
     content: @Composable (highlighted: Boolean) -> Unit
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -133,7 +134,10 @@ internal fun MediaCardSurface(
                     else -> Modifier
                 }
             )
-    ) { content(hovered || focused || groupFocused) }
+    ) {
+        content(hovered || focused || groupFocused)
+        overlay?.invoke()
+    }
 }
 
 private class LastLit { var state: AppState = AppState.Hovered }

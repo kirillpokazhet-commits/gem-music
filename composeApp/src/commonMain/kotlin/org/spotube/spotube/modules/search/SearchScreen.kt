@@ -53,6 +53,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -74,6 +75,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composeunstyled.Text
@@ -100,7 +102,9 @@ import org.spotube.plugin_interfaces.plugin_apis.metadata.playlist.MetadataPlayl
 import org.spotube.plugin_interfaces.plugin_apis.metadata.search.MetadataSupportedSearchType
 import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrack
 import org.spotube.plugin_interfaces.plugin_apis.metadata.user.MetadataUser
+import org.spotube.spotube.core.audioplayer.AudioPlayerInterface
 import org.spotube.spotube.core.audioplayer.AudioPlayerQueue
+import org.spotube.spotube.core.audioplayer.PlayerState
 import org.spotube.spotube.core.audioplayer.QueueEntry
 import org.spotube.spotube.core.jam.JamRole
 import org.spotube.spotube.core.jam.JamRoomService
@@ -165,10 +169,11 @@ import spotube.composeapp.generated.resources.search_warm_records
 import spotube.composeapp.generated.resources.search_warm_speakers
 import spotube.composeapp.generated.resources.search_warm_vinyl
 
-private val GridMinCellSize = 180.dp
+private val GridMinCellSize = 160.dp
 
 @Composable
 fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
+    val audioPlayer: AudioPlayerInterface = koinInject()
     val audioPlayerQueue: AudioPlayerQueue = koinInject()
     val shareService: ShareService = koinInject()
     val remotePlaybackController: RemotePlaybackController = koinInject()
@@ -197,8 +202,7 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
         emptyList()
     )
 
-    val isExpanded =
-        currentWindowWidthBreakpoint() isAtLeast WindowBreakpoints.Expanded && getPlatform().isDesktop()
+    val isDesktop = getPlatform().isDesktop()
 
     fun isTrackBlacklisted(track: MetadataTrack): Boolean {
         val trackIds = blacklistedTracks.map { it.id }.toSet()
@@ -300,6 +304,9 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
 
     val queue by audioPlayerQueue.queueFlow.collectAsStateWithLifecycle(emptyList())
     val currentQueueEntry by audioPlayerQueue.currentQueueEntryFlow.collectAsStateWithLifecycle()
+    val playerState by audioPlayer.playerStateFlow.collectAsStateWithLifecycle()
+    val currentTrackId = (currentQueueEntry as? QueueEntry.StreamingTrack)?.track?.id
+    val isCurrentTrackPlaying = playerState == PlayerState.PLAYING
 
     fun getTrackOptionsStateReactive(track: MetadataTrack): TrackOptionsState {
         val currentTrackId = (currentQueueEntry as? QueueEntry.StreamingTrack)?.track?.id
@@ -330,9 +337,9 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
         modifier = Modifier
             .fillMaxSize()
             .appBackground()
-            .windowInsetsPadding(WindowInsets.statusBars)
+            .then(if (isDesktop) Modifier else Modifier.windowInsetsPadding(WindowInsets.statusBars))
     ) {
-        if (!isExpanded) {
+        if (!isDesktop) {
             SearchBar(
                 query = state.query,
                 onQueryChange = viewModel::onQueryChange,
@@ -418,6 +425,9 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
                                 playlists = state.playlists,
                                 users = state.users,
                                 supportedSearchTypes = state.supportedSearchTypes,
+                                currentTrackId = currentTrackId,
+                                isCurrentTrackPlaying = isCurrentTrackPlaying,
+                                onRetry = { viewModel.applyRecentSearch(state.query) },
                                 onSeeAll = viewModel::onTabSelected,
                                 onTrackClick = ::playSingleTrack,
                                 onTrackOptionsAction = ::handleTrackOptionsAction,
@@ -439,7 +449,9 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
                                     navigationCommands.navigateTo(Routes.Album(album.id))
                                 },
                                 onArtistsOverflowClick = { track ->
-                                    // No-op for now, could show a dialog with all artists
+                                    track.artists.firstOrNull()?.let { artist ->
+                                        navigationCommands.navigateTo(Routes.Artist(artist.id))
+                                    }
                                 },
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -450,6 +462,8 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
                             SearchTracksTab(
                                 query = state.query,
                                 tracks = state.tracks,
+                                currentTrackId = currentTrackId,
+                                isCurrentTrackPlaying = isCurrentTrackPlaying,
                                 onLoadNextPage = viewModel::loadNextTracks,
                                 onTrackClick = ::playSingleTrack,
                                 onTrackOptionsAction = ::handleTrackOptionsAction,
@@ -471,7 +485,9 @@ fun SearchScreen(viewModel: SearchScreenViewModel = koinViewModel()) {
                                     navigationCommands.navigateTo(Routes.Album(album.id))
                                 },
                                 onArtistsOverflowClick = { track ->
-                                    // No-op for now, could show a dialog with all artists
+                                    track.artists.firstOrNull()?.let { artist ->
+                                        navigationCommands.navigateTo(Routes.Artist(artist.id))
+                                    }
                                 },
                                 modifier = Modifier
                                     .fillMaxSize()
@@ -658,6 +674,9 @@ private fun SearchAllTab(
     playlists: SearchPagedState<MetadataPlaylist>,
     users: SearchPagedState<MetadataUser>,
     supportedSearchTypes: List<MetadataSupportedSearchType>,
+    currentTrackId: String?,
+    isCurrentTrackPlaying: Boolean,
+    onRetry: () -> Unit,
     onSeeAll: (MetadataSupportedSearchType) -> Unit,
     onTrackClick: (MetadataTrack) -> Unit,
     onTrackOptionsAction: (MetadataTrack, TrackOptionsAction) -> Unit,
@@ -696,7 +715,7 @@ private fun SearchAllTab(
     if (!hasAnyContent && !isLoadingAll && hasAnyError != null) {
         ErrorDisplay(
             errorMessage = hasAnyError,
-            onRetry = { },
+            onRetry = onRetry,
             modifier = modifier
         )
         return
@@ -718,6 +737,8 @@ private fun SearchAllTab(
         hasMore = false,
         simplified = true,
         showEmptyMessage = false,
+        currentTrackId = currentTrackId,
+        isCurrentTrackPlaying = isCurrentTrackPlaying,
         modifier = modifier,
         onTrackClick = onTrackClick,
         onTrackOptionsAction = onTrackOptionsAction,
@@ -804,6 +825,8 @@ private fun SearchAllTab(
 private fun SearchTracksTab(
     query: String,
     tracks: SearchPagedState<MetadataTrack>,
+    currentTrackId: String?,
+    isCurrentTrackPlaying: Boolean,
     onLoadNextPage: () -> Unit,
     onTrackClick: (MetadataTrack) -> Unit,
     onTrackOptionsAction: (MetadataTrack, TrackOptionsAction) -> Unit,
@@ -836,6 +859,8 @@ private fun SearchTracksTab(
         hasMore = tracks.hasNextPage,
         isLoading = false,
         isLoadingNextPage = tracks.isLoading && tracks.items.isNotEmpty(),
+        currentTrackId = currentTrackId,
+        isCurrentTrackPlaying = isCurrentTrackPlaying,
         onLoadNextPage = onLoadNextPage,
         onTrackClick = onTrackClick,
         onTrackOptionsAction = onTrackOptionsAction,
@@ -1034,6 +1059,7 @@ private fun SearchHorizontalSection(
     onSeeAll: () -> Unit,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit
 ) {
+    val rowState = rememberLazyListState()
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -1048,18 +1074,28 @@ private fun SearchHorizontalSection(
             Text(
                 text = title,
                 style = AppTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
 
             Text(
                 text = stringResource(Res.string.search_see_all),
                 style = AppTheme.typography.labelLarge,
                 color = AppTheme.colors.primary,
-                modifier = Modifier.clickable(onClick = onSeeAll)
+                singleLine = true,
+                maxLines = 1,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(onClick = onSeeAll)
+                    .padding(horizontal = 8.dp, vertical = 10.dp)
             )
         }
 
         LazyRow(
+            state = rowState,
+            modifier = Modifier.dragScrollable(rowState),
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             content = content

@@ -60,7 +60,7 @@ actual class Paths {
             create = false,
             error = null)
 
-        return (downloadsDirectory?.path ?: getApplicationDataDirPath()) + "/Spotube"
+        return (downloadsDirectory?.path ?: getApplicationDataDirPath()) + "/Gem Music"
     }
 
     actual fun getMusicCacheDirPath(): String {

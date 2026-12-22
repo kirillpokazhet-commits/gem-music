@@ -39,6 +39,8 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 import org.spotube.spotube.core.ui.theming.AppTheme
 import com.composeunstyled.Text
@@ -177,6 +179,8 @@ fun TrackOptionsBottomSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .weight(1f, fill = false)
+                    .verticalScroll(rememberScrollState())
                     .padding(look.listPadding),
                 verticalArrangement = Arrangement.spacedBy(look.itemSpacing)) {
                 buildTrackMenuItems(
@@ -202,14 +206,15 @@ fun TrackOptionsBottomSheet(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(look.itemGap)) {
                         item.icon?.let { icon ->
+                            val isActiveHeart = icon == Iconsax.IconsaxHeart2
                             AppIcon(
                                 imageVector = icon,
                                 contentDescription = null,
                                 modifier = Modifier.size(look.iconSize),
-                                tint = if (item.enabled) {
-                                    look.labelStyle.color
-                                } else {
-                                    look.labelStyle.color.copy(alpha = look.disabledAlpha)
+                                tint = when {
+                                    !item.enabled -> look.labelStyle.color.copy(alpha = look.disabledAlpha)
+                                    isActiveHeart -> AppTheme.colors.primary
+                                    else -> look.labelStyle.color
                                 })
                         } ?: Spacer(modifier = Modifier.size(look.iconSize))
                         Text(
@@ -323,6 +328,13 @@ internal fun buildTrackMenuItems(
     add(
         AdaptiveMenuItem(
             icon = if (state.isFavorite) Iconsax.IconsaxHeart2 else Iconsax.IconsaxHeart,
+            leadingContent = if (state.isFavorite) ({
+                AppIcon(
+                    imageVector = Iconsax.IconsaxHeart2,
+                    contentDescription = null,
+                    modifier = Modifier.size(16.dp),
+                    tint = AppTheme.colors.primary)
+            }) else null,
             label = if (state.isFavorite) stringResource(Res.string.track_options_remove_from_favorites) else stringResource(Res.string.track_options_save_as_favorite),
             onClick = { onAction(TrackOptionsAction.ToggleFavorite) }))
 

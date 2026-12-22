@@ -24,6 +24,7 @@ import org.spotube.millennium.composables.MillenniumBottomNavigationItem
 import org.spotube.spotube.core.ui.theming.AppIcon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import org.spotube.spotube.NavigationItem
 import org.jetbrains.compose.resources.stringResource
 import org.spotube.spotube.bottombarTabs
@@ -55,7 +56,14 @@ fun AppBottombar(
                             tint = LocalTextStyle.current.color
                         )
                     },
-                    label = { Text(title) },
+                    label = {
+                        Text(
+                            title,
+                            singleLine = true,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
                     badge = if (tab.route == Routes.Library) {
                         libraryBadge
                     } else {

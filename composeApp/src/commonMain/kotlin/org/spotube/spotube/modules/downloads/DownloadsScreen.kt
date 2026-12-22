@@ -122,7 +122,10 @@ internal fun DownloadsToolbarActions(state: DownloadsUiState, onClearCompleted: 
     ) {
         Text(
             stringResource(Res.string.downloads_clear_completed),
-            style = AppTheme.typography.labelMedium
+            style = AppTheme.typography.labelMedium,
+            singleLine = true,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

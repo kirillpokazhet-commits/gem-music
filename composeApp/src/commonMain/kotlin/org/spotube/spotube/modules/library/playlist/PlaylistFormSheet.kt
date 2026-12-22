@@ -58,6 +58,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import io.github.vinceglb.filekit.dialogs.FileKitType
@@ -180,13 +181,21 @@ fun PlaylistFormSheet(
                     onClick = onDismiss,
                     enabled = !formState.isSubmitting,
                     style = MillenniumButtonStyle.Secondary) {
-                    Text(stringResource(Res.string.common_cancel))
+                    Text(
+                        stringResource(Res.string.common_cancel),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis)
                 }
                 MillenniumButton(
                     onClick = { onSubmit(currentData) },
                     enabled = name.isNotBlank() && !formState.isProcessingImage,
                     loading = formState.isSubmitting) {
-                    Text(stringResource(if (isEditing) Res.string.common_save else Res.string.library_playlist_form_create))
+                    Text(
+                        stringResource(if (isEditing) Res.string.common_save else Res.string.library_playlist_form_create),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis)
                 }
             }
         }) {
@@ -254,7 +263,10 @@ private fun PlaylistFormFields(
                                         PlaylistFormSource.Online -> Res.string.library_playlist_form_source_online
                                         PlaylistFormSource.Local -> Res.string.library_playlist_form_source_local
                                     }
-                                )
+                                ),
+                                singleLine = true,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -371,7 +383,11 @@ private fun PlaylistFormFields(
                     onClick = onPickImage,
                     enabled = isImagePickEnabled,
                     loading = isProcessingImage) {
-                    Text(stringResource(if (imageBase64.isNotBlank() || imagePreviewUrl != null) Res.string.library_playlist_form_change_image else Res.string.library_playlist_form_pick_image))
+                    Text(
+                        stringResource(if (imageBase64.isNotBlank() || imagePreviewUrl != null) Res.string.library_playlist_form_change_image else Res.string.library_playlist_form_pick_image),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis)
                 }
             }
         }

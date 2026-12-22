@@ -189,7 +189,11 @@ fun ErrorDisplay(
                         imageVector = FeatherIcons.RefreshCw,
                         contentDescription = null,
                         modifier = Modifier.padding(end = 8.dp).size(look.retryIconSize))
-                    Text(stringResource(Res.string.common_retry))
+                    Text(
+                        text = stringResource(Res.string.common_retry),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -254,7 +258,11 @@ private fun ErrorLogDialog(
             MillenniumButton(
                 onClick = onDismiss,
                 style = MillenniumButtonStyle.Secondary) {
-                Text(stringResource(Res.string.common_close))
+                Text(
+                    text = stringResource(Res.string.common_close),
+                    singleLine = true,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis)
             }
         }
     }

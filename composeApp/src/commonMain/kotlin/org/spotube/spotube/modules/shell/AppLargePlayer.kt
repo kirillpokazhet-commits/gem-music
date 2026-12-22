@@ -503,7 +503,7 @@ fun AppLargePlayer(
                             }
                         },
                         label = stringResource(Res.string.player_volume_label),
-                        modifier = Modifier.width(96.dp)
+                        modifier = Modifier.weight(1f, fill = false).widthIn(min = 52.dp, max = 96.dp)
                     )
                     val downloadLabel = stringResource(Res.string.player_download)
                     val alternativeSourceLabel = stringResource(Res.string.player_alternative_source)

@@ -19,6 +19,8 @@ package org.spotube.spotube.modules.library.playlist.transfer
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -154,7 +156,12 @@ fun PlaylistImportDialog(
                     enabled = !state.isImporting,
                     style = MillenniumButtonStyle.Secondary
                 ) {
-                    Text(stringResource(Res.string.common_cancel))
+                    Text(
+                        stringResource(Res.string.common_cancel),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
                 MillenniumButton(
                     onClick = onConfirm,
@@ -166,7 +173,10 @@ fun PlaylistImportDialog(
                         stringResource(
                             if (state.isImporting) Res.string.playlist_transfer_import_importing
                             else Res.string.playlist_transfer_import_confirm
-                        )
+                        ),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -217,7 +227,10 @@ fun PlaylistImportDialog(
                                             PlaylistFormSource.Online -> Res.string.library_playlist_form_source_online
                                             PlaylistFormSource.Local -> Res.string.library_playlist_form_source_local
                                         }
-                                    )
+                                    ),
+                                    singleLine = true,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
@@ -237,6 +250,7 @@ data class PlaylistBulkExportDialogState(
     val progressTotal: Int = 0
 )
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PlaylistBulkExportDialog(
     state: PlaylistBulkExportDialogState?,
@@ -255,17 +269,22 @@ fun PlaylistBulkExportDialog(
         title = { Text(dialogTitle, style = AppTheme.typography.titleMedium) },
         dialogTitle = dialogTitle,
         actions = {
-            Row(
+            FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                verticalAlignment = Alignment.CenterVertically
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 MillenniumButton(
                     onClick = onDismiss,
                     enabled = !state.isExporting,
                     style = MillenniumButtonStyle.Secondary
                 ) {
-                    Text(stringResource(Res.string.common_cancel))
+                    Text(
+                        stringResource(Res.string.common_cancel),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
                 MillenniumButton(
                     onClick = onConfirmChooseFolder,
@@ -285,7 +304,10 @@ fun PlaylistBulkExportDialog(
                                 Res.string.playlist_transfer_bulk_export_choose_folder,
                                 state.selectedIds.size
                             )
-                        }
+                        },
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -469,7 +491,10 @@ fun PlaylistBulkImportDialog(
                                             PlaylistFormSource.Online -> Res.string.library_playlist_form_source_online
                                             PlaylistFormSource.Local -> Res.string.library_playlist_form_source_local
                                         }
-                                    )
+                                    ),
+                                    singleLine = true,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }

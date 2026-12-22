@@ -563,7 +563,7 @@ nucleus.application {
     // lives in `graalvm/` and is (re)collected by exercising the app under `runWithNativeAgent`.
     graalvm {
         isEnabled = true
-        imageName = "spotube"
+        imageName = "GemMusic"
         nativeImageConfigBaseDir.set(project.layout.projectDirectory.dir("graalvm"))
         // ProGuard is not used for native images; -Os is the size equivalent
         optimization = NativeImageOptimization.SIZE

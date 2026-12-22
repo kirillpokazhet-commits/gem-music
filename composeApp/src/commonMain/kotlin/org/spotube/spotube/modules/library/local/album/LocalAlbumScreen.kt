@@ -18,6 +18,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.spotube.millennium.composables.MillenniumCircularProgress
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
+import org.spotube.spotube.core.ui.theming.appBackground
 import org.spotube.spotube.modules.library.local.LocalCollectionScreen
 import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.IconsaxCd
@@ -27,11 +28,11 @@ import spotube.composeapp.generated.resources.*
 fun LocalAlbumScreen(albumName: String, viewModel: LocalAlbumViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     when (val current = state) {
-        LocalAlbumUiState.Loading -> Column {
+        LocalAlbumUiState.Loading -> Column(Modifier.fillMaxSize().appBackground()) {
             ApplicationMainBar(backButton = true)
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { MillenniumCircularProgress(size = 40.dp) }
         }
-        LocalAlbumUiState.NotFound -> Column {
+        LocalAlbumUiState.NotFound -> Column(Modifier.fillMaxSize().appBackground()) {
             ApplicationMainBar(backButton = true)
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text(stringResource(Res.string.local_album_not_found))

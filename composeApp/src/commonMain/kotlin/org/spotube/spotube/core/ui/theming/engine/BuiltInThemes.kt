@@ -137,6 +137,7 @@ internal const val MODERN_JSON = """
     "primaryHover": { "type": "color", "value": ["alpha", "{vars.primary}", 0.88] },
     "accentTint":   { "type": "color", "value": ["alpha", "{vars.primary}", 0.16] },
     "destructive":   { "type": "color", "value": { "light": "#ef4444", "dark": "#7f1d1d" } },
+    "destructiveText": { "type": "color", "value": { "light": "#dc2626", "dark": "#f87171" } },
     "destructiveFg": { "type": "color", "default": "#fafafa" },
     "destructiveHover": { "type": "color", "value": ["alpha", "{vars.destructive}", 0.9] },
     "ring":      { "type": "color", "value": { "light": "#a1a1aa", "dark": "#d4d4d8" } },
@@ -310,7 +311,7 @@ internal const val MODERN_JSON = """
         "separatorBrush": "{vars.border}", "separatorThickness": 1,
         "itemBorderColor": "{vars.none}", "itemBorderWidth": 0, "itemGlowColor": "{vars.none}", "itemActiveBorderColor": "{vars.none}",
         "itemOrbColor": null, "itemBottomRimColor": null, "itemShadowColor": "{vars.none}", "itemOverlayBrush": "{vars.none}",
-        "itemIconTint": "{vars.mutedFg}", "itemDestructiveBackground": "{vars.muted}", "itemDestructiveForeground": "{vars.destructive}"
+        "itemIconTint": "{vars.mutedFg}", "itemDestructiveBackground": "{vars.muted}", "itemDestructiveForeground": "{vars.destructiveText}"
       },
       "states": {
         "hovered":  { "itemIconTint": "{vars.fg}", "itemBackground": "{vars.muted}" },
@@ -637,8 +638,10 @@ internal const val PHOSPHOR_ASSETS_JSON = """
   "iconPack": {
     "font": "Phosphor",
     "icons": {
+      "activity": "U+E000",
       "airplay": "U+E004",
       "arrow-left-right": "U+E0A0",
+      "arrow-up": "U+E08E",
       "arrow-up-down": "U+E098",
       "audio-lines": "U+E802",
       "ban": "U+E3DE",
@@ -653,12 +656,14 @@ internal const val PHOSPHOR_ASSETS_JSON = """
       "circle-pause": "U+E3A0",
       "circle-play": "U+E3D2",
       "circle-stop": "U+E46E",
+      "clipboard": "U+E196",
       "clock": "U+E19A",
       "copy": "U+E1CA",
       "database": "U+E1DE",
       "disc-3": "U+ECAC",
       "download": "U+E20C",
       "ellipsis": "U+E1FE",
+      "external-link": "U+E5DE",
       "eye": "U+E220",
       "file-down": "U+E232",
       "file-text": "U+E23A",
@@ -678,7 +683,7 @@ internal const val PHOSPHOR_ASSETS_JSON = """
       "link": "U+E2E2",
       "list": "U+E2F0",
       "list-filter": "U+E266",
-      "list-minus": "U+E6AA",
+      "list-minus": "U+EE0C",
       "list-music": "U+E6AA",
       "lock": "U+E2FA",
       "log-in": "U+E428",
@@ -692,8 +697,8 @@ internal const val PHOSPHOR_ASSETS_JSON = """
       "package": "U+E390",
       "package-plus": "U+E1DA",
       "palette": "U+E6C8",
-      "panel-left": "U+EC24",
-      "panel-right": "U+EC24",
+      "panel-left": "U+E062",
+      "panel-right": "U+E064",
       "pause": "U+E39E",
       "pencil": "U+E3B4",
       "play": "U+E3D0",
@@ -702,6 +707,7 @@ internal const val PHOSPHOR_ASSETS_JSON = """
       "repeat": "U+E3F6",
       "repeat-1": "U+E3F8",
       "rotate-cw": "U+E036",
+      "scissors": "U+EAE0",
       "search": "U+E30C",
       "server": "U+E2A0",
       "settings": "U+E272",
@@ -730,7 +736,8 @@ internal const val PHOSPHOR_ASSETS_JSON = """
       "volume-2": "U+E44A",
       "volume-x": "U+E45A",
       "wifi": "U+E4EA",
-      "x": "U+E4F6"
+      "x": "U+E4F6",
+      "zap": "U+E2DE"
     }
   }
 }

@@ -76,7 +76,11 @@ fun AlbumScreen(
         isShuffleLoading = playbackUiState.isShuffleLoading,
         isAddToQueueLoading = playbackUiState.isAddToQueueLoading,
         title = album?.title ?: stringResource(Res.string.album_loading_title),
-        description = album?.description ?: "${album?.albumType?.name.orEmpty()} • ${album?.releaseDate.orEmpty()}",
+        description = album?.description?.takeIf { it.isNotBlank() }
+            ?: listOfNotNull(
+                album?.albumType?.name?.takeIf { it.isNotBlank() },
+                album?.releaseDate?.takeIf { it.isNotBlank() }
+            ).joinToString(" • "),
         imageURL = artworkUrl,
         ownerName = ownerName,
         ownerImageURL = ownerImageURL,

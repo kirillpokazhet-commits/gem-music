@@ -41,7 +41,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.ui.text.style.TextOverflow
 
 import org.spotube.spotube.core.ui.theming.AppTheme
 import com.composeunstyled.Text
@@ -128,7 +130,13 @@ internal fun <T> SelectionSettingCard(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Text(optionLabel(selectedOption))
+                                Text(
+                                    optionLabel(selectedOption),
+                                    singleLine = true,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.widthIn(max = if (isWideLayout) 220.dp else 148.dp)
+                                )
                                 AppIcon(
                                     imageVector = Iconsax.IconsaxArrowDown4,
                                     contentDescription = null,

@@ -15,9 +15,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
+import org.spotube.spotube.core.ui.theming.appBackground
 import org.spotube.spotube.modules.settings.components.TextInputSettingCard
 import org.spotube.spotube.modules.settings.sections.JamNameSettingCard
 import org.spotube.spotube.modules.settings.sections.SettingsItemIcon
@@ -48,7 +50,7 @@ import spotube.composeapp.generated.resources.settings_section_jam
 @Composable
 fun JamSettingsScreen(
     viewModel: JamSettingsViewModel = koinViewModel()) {
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(modifier = Modifier.fillMaxSize().appBackground()) {
         ApplicationMainBar(
             title = { Text(stringResource(Res.string.settings_section_jam)) })
         JamSettingsContent(
@@ -136,7 +138,13 @@ internal fun JamSettingsContent(
                                 MillenniumButton(
                                     onClick = viewModel::testConnection,
                                     loading = uiState.isTesting) {
-                                    Text(stringResource(Res.string.settings_jam_server_test))
+                                    Text(
+                                        stringResource(Res.string.settings_jam_server_test),
+                                        singleLine = true,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.widthIn(max = 160.dp)
+                                    )
                                 }
                             },
                             onClick = viewModel::testConnection)

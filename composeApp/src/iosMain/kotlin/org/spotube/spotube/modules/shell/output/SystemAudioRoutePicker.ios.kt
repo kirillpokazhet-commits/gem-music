@@ -42,7 +42,6 @@ private fun Color.toUIColor(): UIColor = UIColor.colorWithRed(
 @OptIn(ExperimentalForeignApi::class)
 @Composable
 internal actual fun SystemAudioRoutePicker(contentDescription: String, modifier: Modifier) {
-    val surfaceColor = AppTheme.colors.background
     val iconColor = AppTheme.colors.onSurfaceVariant
     val activeColor = AppTheme.colors.primary
     val light = isLightAppearance()
@@ -51,7 +50,8 @@ internal actual fun SystemAudioRoutePicker(contentDescription: String, modifier:
         factory = {
             AVRoutePickerView().apply {
                 prioritizesVideoDevices = false
-                backgroundColor = surfaceColor.toUIColor()
+                opaque = false
+                backgroundColor = UIColor.clearColor
                 tintColor = iconColor.toUIColor()
                 activeTintColor = activeColor.toUIColor()
                 overrideUserInterfaceStyle = if (light) {
@@ -62,7 +62,8 @@ internal actual fun SystemAudioRoutePicker(contentDescription: String, modifier:
             }
         },
         update = { view ->
-            view.backgroundColor = surfaceColor.toUIColor()
+            view.opaque = false
+            view.backgroundColor = UIColor.clearColor
             view.tintColor = iconColor.toUIColor()
             view.activeTintColor = activeColor.toUIColor()
             view.overrideUserInterfaceStyle = if (light) {

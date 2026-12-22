@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.ChevronRight
@@ -123,7 +124,14 @@ internal fun ThemeModeCard(settings: UserSettings, settingsViewModel: SettingsVi
                 selected = settings.theme == theme,
                 onClick = { settingsViewModel.updateSettings { copy(theme = theme) } },
                 shape = MillenniumSegmentedButtonDefaults.itemShape(index, Theme.entries.size),
-            ) { Text(theme.displayLabel()) }
+            ) {
+                Text(
+                    theme.displayLabel(),
+                    singleLine = true,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }

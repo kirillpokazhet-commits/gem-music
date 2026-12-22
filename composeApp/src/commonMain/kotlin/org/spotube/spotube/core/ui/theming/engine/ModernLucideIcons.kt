@@ -20,18 +20,34 @@ package org.spotube.spotube.core.ui.theming.engine
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.composables.icons.lucide.*
 import compose.icons.FeatherIcons
+import compose.icons.feathericons.Activity
 import compose.icons.feathericons.AlertCircle
 import compose.icons.feathericons.ArrowRight
+import compose.icons.feathericons.ArrowUp
 import compose.icons.feathericons.Check
+import compose.icons.feathericons.CheckSquare
 import compose.icons.feathericons.ChevronLeft
 import compose.icons.feathericons.ChevronRight
+import compose.icons.feathericons.Clipboard
 import compose.icons.feathericons.Copy
+import compose.icons.feathericons.Download
+import compose.icons.feathericons.Edit2
+import compose.icons.feathericons.ExternalLink
+import compose.icons.feathericons.FolderPlus
 import compose.icons.feathericons.Grid
+import compose.icons.feathericons.Info
 import compose.icons.feathericons.List
 import compose.icons.feathericons.Lock
 import compose.icons.feathericons.LogIn
 import compose.icons.feathericons.Maximize2
 import compose.icons.feathericons.RefreshCw
+import compose.icons.feathericons.Scissors
+import compose.icons.feathericons.Sliders
+import compose.icons.feathericons.Square
+import compose.icons.feathericons.Trash2
+import compose.icons.feathericons.Upload
+import compose.icons.feathericons.X
+import compose.icons.feathericons.Zap
 import org.spotube.spotube.resources.iconsax.*
 
 /**
@@ -160,5 +176,21 @@ internal val lucideIconReplacements: Map<String, ImageVector> by lazy {
         FeatherIcons.Grid to Lucide.LayoutGrid,
         FeatherIcons.ArrowRight to Lucide.ChevronRight,
         FeatherIcons.AlertCircle to Lucide.CircleAlert,
+        FeatherIcons.Upload to Lucide.Upload,
+        FeatherIcons.Download to Lucide.Download,
+        FeatherIcons.CheckSquare to Lucide.SquareCheck,
+        FeatherIcons.Square to Lucide.Square,
+        FeatherIcons.FolderPlus to Lucide.FolderPlus,
+        FeatherIcons.Info to Lucide.Info,
+        FeatherIcons.Edit2 to Lucide.Pencil,
+        FeatherIcons.Trash2 to Lucide.Trash2,
+        FeatherIcons.X to Lucide.X,
+        FeatherIcons.Sliders to Lucide.SlidersVertical,
+        FeatherIcons.ExternalLink to Lucide.ExternalLink,
+        FeatherIcons.ArrowUp to Lucide.ArrowUp,
+        FeatherIcons.Zap to Lucide.Zap,
+        FeatherIcons.Activity to Lucide.Activity,
+        FeatherIcons.Scissors to Lucide.Scissors,
+        FeatherIcons.Clipboard to Lucide.Clipboard,
     ).entries.associate { (from, to) -> from.name to to }
 }

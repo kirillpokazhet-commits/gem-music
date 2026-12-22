@@ -36,6 +36,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
@@ -72,8 +73,10 @@ import org.spotube.spotube.isDesktop
 import org.spotube.spotube.core.ui.component.AdaptiveDropdownBottomSheet
 import org.spotube.spotube.core.ui.component.AdaptiveMenuItem
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
+import org.spotube.spotube.core.ui.component.dragScrollable
 import org.spotube.spotube.core.ui.theming.AppIcon
 import org.spotube.spotube.core.ui.theming.AppTheme
+import org.spotube.spotube.core.ui.theming.appBackground
 import org.spotube.spotube.modules.downloads.DownloadsScreen
 import org.spotube.spotube.modules.library.album.LibraryAlbumsScreen
 import org.spotube.spotube.modules.library.artist.LibraryArtistsScreen
@@ -137,7 +140,8 @@ fun LibraryScreen(libraryState: LibraryState = koinInject()) {
     val contextualFileActions = if (fileActionsInAppBar) {
         localTracksState?.takeIf { it.hasFileActions }
     } else null
-    val inCompactLocalFolder = isCompact &&
+    val inCompactLocalFolder = !getPlatform().isDesktop() &&
+        isCompact &&
         state.currentTab == LibraryTab.LocalTracks &&
         localTracksState?.breadcrumb?.isNotEmpty() == true
     val appShellViewModel: AppShellViewModel = koinViewModel()
@@ -146,7 +150,7 @@ fun LibraryScreen(libraryState: LibraryState = koinInject()) {
         onDispose { appShellViewModel.setCompactPlayerHidden(false) }
     }
 
-    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().appBackground()) {
         AnimatedVisibility(
             visible = !inCompactLocalFolder,
             enter = expandVertically() + fadeIn(),
@@ -217,7 +221,10 @@ fun LibraryScreen(libraryState: LibraryState = koinInject()) {
 
 @Composable
 private fun LibraryTabs(state: LibraryToolbarUiState, onTabSelected: (LibraryTab) -> Unit) {
+    val rowState = rememberLazyListState()
     LazyRow(
+        state = rowState,
+        modifier = Modifier.dragScrollable(rowState),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -475,7 +482,12 @@ private fun LibrarySourceFilterMenu(
                     style = if (active) MillenniumButtonStyle.Primary else MillenniumButtonStyle.Secondary
                 ) {
                     AppIcon(Iconsax.IconsaxFilterSearch, null, modifier = Modifier.size(16.dp))
-                    Text(stringResource(state.sourceFilter.labelResource))
+                    Text(
+                        stringResource(state.sourceFilter.labelResource),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             } else {
                 MillenniumIconButton(

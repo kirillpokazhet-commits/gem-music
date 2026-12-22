@@ -17,6 +17,7 @@
 
 package org.spotube.spotube.core.ui.theming.engine
 
+import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -99,6 +100,7 @@ class ThemePackageRepository(private val dataDir: String, private val cacheDir: 
     val installed: StateFlow<List<LoadedTheme>> = _installed.asStateFlow()
 
     /** The bundled Modern theme (`builtin:modern`); no package, nothing to install or remove. */
+    @Volatile
     var modern: LoadedTheme = BuiltInThemes.loadModern(cacheDir)
         private set
 
@@ -119,9 +121,12 @@ class ThemePackageRepository(private val dataDir: String, private val cacheDir: 
     }
 
     private suspend fun loadInstalled() = withContext(Dispatchers.Default) {
-        runCatching { Res.readBytes("files/phosphor.ttf") }.getOrNull()?.let { fontBytes ->
-            modern = BuiltInThemes.loadModern(cacheDir, fontBytes)
-        }
+        runCatching { Res.readBytes("files/phosphor.ttf") }
+            .onFailure { println("[theme] failed to load phosphor.ttf: ${it.message}") }
+            .getOrNull()
+            ?.let { fontBytes ->
+                modern = BuiltInThemes.loadModern(cacheDir, fontBytes)
+            }
         val loaded = ArrayList<LoadedTheme>()
         if (fs.exists(root)) {
             for (dir in fs.list(root)) {

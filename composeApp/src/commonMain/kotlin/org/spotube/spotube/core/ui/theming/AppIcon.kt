@@ -96,10 +96,12 @@ fun AppIcon(
 internal fun ThemeIconBody(icon: ThemeIcon, tint: Color, modifier: Modifier = Modifier) {
     when (icon) {
         is ThemeIcon.Glyph -> BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
-            val fontSize = with(LocalDensity.current) { minOf(maxWidth, maxHeight).toSp() }
+            val boxSide = minOf(maxWidth, maxHeight)
+            val fontSize = with(LocalDensity.current) { (boxSide * 0.94f).toSp() }
+            val lineHeight = with(LocalDensity.current) { boxSide.toSp() }
             BasicText(
                 text = icon.text,
-                style = TextStyle(fontFamily = icon.family, fontSize = fontSize, color = tint),
+                style = TextStyle(fontFamily = icon.family, fontSize = fontSize, lineHeight = lineHeight, color = tint),
                 maxLines = 1,
                 softWrap = false,
             )

@@ -111,7 +111,12 @@ internal fun MusicBrowserContent(
             ) {
                 Text(stringResource(Res.string.library_browser_permission), Modifier.weight(1f), style = AppTheme.typography.bodySmall)
                 MillenniumButton(onClick = requestPermission, style = MillenniumButtonStyle.Secondary) {
-                    Text(stringResource(Res.string.library_local_grant_access))
+                    Text(
+                        stringResource(Res.string.library_local_grant_access),
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
             if (!state.hasDialog) BrowserMessage(state)

@@ -124,7 +124,11 @@ fun CollectionDetails(
                             AppIcon(
                                 imageVector = Iconsax.IconsaxAddSquare,
                                 contentDescription = stringResource(Res.string.track_options_add_to_jam))
-                            TextWithShimmer(text = stringResource(Res.string.track_options_add_to_jam))
+                            TextWithShimmer(
+                                text = stringResource(Res.string.track_options_add_to_jam),
+                                singleLine = true,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -145,7 +149,11 @@ fun CollectionDetails(
                         AppIcon(
                             imageVector = if (isPlaying) Iconsax.IconsaxPauseCircle else Iconsax.IconsaxPlayCircle2,
                             contentDescription = if (isPlaying) stringResource(Res.string.player_pause_content_description) else stringResource(Res.string.player_play_content_description))
-                        TextWithShimmer(text = if (isPlaying) stringResource(Res.string.player_pause_content_description) else stringResource(Res.string.player_play_content_description))
+                        TextWithShimmer(
+                            text = if (isPlaying) stringResource(Res.string.player_pause_content_description) else stringResource(Res.string.player_play_content_description),
+                            singleLine = true,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis)
                     }
                     MillenniumButton(
                         modifier = modifier,
@@ -154,7 +162,11 @@ fun CollectionDetails(
                         style = MillenniumButtonStyle.Secondary
                     ) {
                         AppIcon(imageVector = Iconsax.IconsaxShuffle, contentDescription = stringResource(Res.string.collection_details_shuffle_play))
-                        TextWithShimmer(text = stringResource(Res.string.collection_details_shuffle))
+                        TextWithShimmer(
+                            text = stringResource(Res.string.collection_details_shuffle),
+                            singleLine = true,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -182,7 +194,8 @@ fun CollectionDetails(
                             style = MillenniumIconButtonStyle.Quiet) {
                             AppIcon(
                                 imageVector = Iconsax.IconsaxHeart2,
-                                contentDescription = stringResource(Res.string.collection_details_unfollow))
+                                contentDescription = stringResource(Res.string.collection_details_unfollow),
+                                tint = AppTheme.colors.primary)
                         }
                     } else {
                         MillenniumIconButton(
@@ -211,7 +224,10 @@ fun CollectionDetails(
         }
         val ownerInfo = @Composable {
             Row(
-                modifier = Modifier.clickable(onClick = onOwnerClick),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(6.dp))
+                    .clickable(onClick = onOwnerClick)
+                    .padding(vertical = 8.dp, horizontal = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(look.ownerSpacing)) {
                 if (ownerImageURL != null) {
@@ -224,21 +240,24 @@ fun CollectionDetails(
                             .shimmerApply(),
                         contentScale = ContentScale.Crop)
                 } else {
-                    AppIcon(
-                        imageVector = Iconsax.User,
-                        contentDescription = ownerName,
+                    Box(
                         modifier = Modifier
                             .size(look.ownerAvatarSize)
-                            .background(
-                                look.ownerPlaceholderBackground,
-                                CircleShape
-                            )
-                            .padding(6.dp),
-                        tint = look.ownerPlaceholderTint)
+                            .background(look.ownerPlaceholderBackground, CircleShape),
+                        contentAlignment = Alignment.Center) {
+                        AppIcon(
+                            imageVector = Iconsax.User,
+                            contentDescription = ownerName,
+                            size = 11.dp,
+                            tint = look.ownerPlaceholderTint)
+                    }
                 }
                 TextWithShimmer(
                     text = stringResource(Res.string.collection_details_by_owner, ownerName),
-                    style = look.ownerStyle)
+                    style = look.ownerStyle,
+                    singleLine = true,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis)
             }
         }
 

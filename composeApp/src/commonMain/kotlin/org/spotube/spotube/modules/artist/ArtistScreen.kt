@@ -525,6 +525,7 @@ private fun ArtistHeaderActions(
                 Text(
                     stringResource(Res.string.artist_following),
                     textAlign = TextAlign.Center,
+                    singleLine = true,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )

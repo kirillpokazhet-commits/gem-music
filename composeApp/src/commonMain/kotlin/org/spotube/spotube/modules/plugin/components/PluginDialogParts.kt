@@ -235,7 +235,11 @@ internal fun PluginDialogActions(
             onClick = onSecondary,
             modifier = Modifier.weight(1f),
             style = if (primaryLabel != null) MillenniumButtonStyle.Secondary else MillenniumButtonStyle.Primary) {
-            Text(secondaryLabel)
+            Text(
+                secondaryLabel,
+                singleLine = true,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
         }
         if (primaryLabel != null && onPrimary != null) {
             MillenniumButton(
@@ -244,7 +248,11 @@ internal fun PluginDialogActions(
                 loading = primaryLoading,
                 modifier = Modifier.weight(1f),
                 style = MillenniumButtonStyle.Primary) {
-                Text(primaryLabel)
+                Text(
+                    primaryLabel,
+                    singleLine = true,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis)
             }
         }
     }

@@ -212,7 +212,11 @@ fun PluginInstallDialog(
                                         Text(
                                             selectedRelease?.tagName
                                                 ?: stringResource(Res.string.plugin_install_select_release_placeholder),
-                                            style = AppTheme.typography.bodyMedium)
+                                            style = AppTheme.typography.bodyMedium,
+                                            singleLine = true,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.weight(1f))
                                         AppIcon(
                                             imageVector = Iconsax.IconsaxArrowDown4,
                                             contentDescription = null,
