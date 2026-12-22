@@ -24,6 +24,7 @@ import org.spotube.spotube.core.ui.theming.engine.AppState
 import org.spotube.spotube.core.ui.theming.engine.ScreensSlots
 import org.spotube.spotube.core.ui.theming.appBackground
 import org.spotube.spotube.core.ui.theming.AppIcon
+import org.spotube.millennium.composables.MillenniumButton
 import org.spotube.millennium.composables.MillenniumIconButton
 import org.spotube.millennium.composables.MillenniumIconButtonStyle
 import androidx.compose.foundation.Image
@@ -65,17 +66,20 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.composeunstyled.currentWindowWidthBreakpoint
 import org.spotube.plugin_interfaces.plugin_apis.metadata.browse.MetadataBrowseGenre
 import org.spotube.plugin_interfaces.plugin_apis.metadata.browse.MetadataBrowseItem
 import org.spotube.plugin_interfaces.plugin_apis.metadata.browse.MetadataBrowseSection
+import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrack
 import org.spotube.spotube.PlatformType
 import org.spotube.spotube.core.ui.component.AlbumCard
 import org.spotube.spotube.core.ui.component.ApplicationMainBar
 import org.spotube.spotube.core.ui.component.ArtistCard
 import org.spotube.spotube.core.ui.component.ErrorDisplay
+import org.spotube.spotube.core.ui.component.LoginRequiredDisplay
 import org.spotube.spotube.core.ui.component.PlaylistCard
 import org.spotube.spotube.core.ui.component.TrackCard
 import org.spotube.spotube.core.ui.component.UserCard
@@ -86,21 +90,26 @@ import org.spotube.spotube.core.ui.component.dragScrollable
 import org.spotube.spotube.core.ui.misc.SkeletonTree
 import org.spotube.spotube.core.navigation.NavigationCommands
 import org.spotube.spotube.core.navigation.Routes
+import org.spotube.spotube.modules.plugin.MetadataAuthUiState
+import org.spotube.spotube.modules.plugin.MetadataAuthViewModel
 import org.spotube.spotube.modules.shell.ConnectStatusBanner
 import org.spotube.spotube.resources.iconsax.IconsaxSoundTwotone
 import org.spotube.spotube.getPlatform
 import org.spotube.spotube.modules.shell.LocalAppShellBottomInset
-import org.spotube.spotube.modules.support.LocalSupportPrompt
 import org.spotube.spotube.resources.iconsax.Iconsax
 import org.spotube.spotube.resources.iconsax.IconsaxHeart2
 import org.spotube.spotube.resources.iconsax.IconsaxMirroringScreen
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import org.koin.compose.viewmodel.koinViewModel
 import spotube.composeapp.generated.resources.Res
+import spotube.composeapp.generated.resources.common_retry
 import spotube.composeapp.generated.resources.devices_title
 import spotube.composeapp.generated.resources.home_title_browse
 import spotube.composeapp.generated.resources.jam_screen_title
+import spotube.composeapp.generated.resources.media_liked_tracks
+import spotube.composeapp.generated.resources.search_see_all
 import spotube.composeapp.generated.resources.spotube_logo
 import spotube.composeapp.generated.resources.welcome_app_name
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -109,13 +118,17 @@ import org.spotube.millennium.adaptive.WindowBreakpoints
 import org.spotube.spotube.resources.iconsax.IconsaxMirrorScreenRegular
 
 @Composable
-fun HomeScreen(viewModel: HomeScreenViewModel) {
+fun HomeScreen(
+    viewModel: HomeScreenViewModel,
+    authViewModel: MetadataAuthViewModel = koinViewModel()
+) {
     val navigationCommands = koinInject<NavigationCommands>()
-    val openSupport = LocalSupportPrompt.current
+    val authState by authViewModel.uiState.collectAsStateWithLifecycle()
     // AppSidebar (which holds the Jam/Devices tabs) only appears at Expanded+; show the
     // top-bar actions whenever the sidebar is absent so Medium-width screens don't lose them (#3273).
     val isSmallScreen = currentWindowWidthBreakpoint() isBelow WindowBreakpoints.Expanded
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val recentLikedTracks by viewModel.recentLikedTracks.collectAsStateWithLifecycle()
     val listState = rememberLazyListState()
 
     val selectedGenreId = when (val s = state) {
@@ -228,8 +241,12 @@ fun HomeScreen(viewModel: HomeScreenViewModel) {
                 HomeContent(
                     listState = listState,
                     state = state,
+                    recentLikedTracks = recentLikedTracks,
+                    authState = authState,
+                    onLogin = authViewModel::login,
                     onRetry = { viewModel.refresh() },
-                    onGenreSelected = { viewModel.selectGenre(it) })
+                    onGenreSelected = { viewModel.selectGenre(it) },
+                    onOpenLikedTracks = { navigationCommands.navigateTo(Routes.SavedTracks) })
             } else {
                 MillenniumPullToRefreshBox(
                     isRefreshing = state is HomeScreenState.Loading,
@@ -241,8 +258,12 @@ fun HomeScreen(viewModel: HomeScreenViewModel) {
                     HomeContent(
                         listState = listState,
                         state = state,
+                        recentLikedTracks = recentLikedTracks,
+                        authState = authState,
+                        onLogin = authViewModel::login,
                         onRetry = { viewModel.refresh() },
-                        onGenreSelected = { viewModel.selectGenre(it) })
+                        onGenreSelected = { viewModel.selectGenre(it) },
+                        onOpenLikedTracks = { navigationCommands.navigateTo(Routes.SavedTracks) })
                 }
             }
 
@@ -259,8 +280,12 @@ fun HomeScreen(viewModel: HomeScreenViewModel) {
 private fun HomeContent(
     listState: androidx.compose.foundation.lazy.LazyListState,
     state: HomeScreenState,
+    recentLikedTracks: List<MetadataTrack>,
+    authState: MetadataAuthUiState,
+    onLogin: () -> Unit,
     onRetry: () -> Unit,
-    onGenreSelected: (String) -> Unit
+    onGenreSelected: (String) -> Unit,
+    onOpenLikedTracks: () -> Unit
 ) {
     val shellBottomInset = LocalAppShellBottomInset.current
     val screen = AppComponents.slot(ScreensSlots.ScreenRoot)[AppState.Default]
@@ -276,33 +301,44 @@ private fun HomeContent(
     ) {
         when (state) {
             is HomeScreenState.Loading -> {
-                item {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        repeat(3) {
-                            SkeletonTree(true) {
-                                Column(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .height(180.dp)
-                                            .padding(horizontal = 16.dp)
-                                    )
-                                    LazyRow(
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                        contentPadding = PaddingValues(horizontal = 16.dp)
+                if (authState.loginRequired) {
+                    item {
+                        LoginRequiredDisplay(
+                            pluginName = authState.pluginName,
+                            onLogin = onLogin,
+                            isLoggingIn = authState.isLoggingIn,
+                            modifier = Modifier.padding(vertical = 48.dp)
+                        )
+                    }
+                } else {
+                    item {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            repeat(3) {
+                                SkeletonTree(true) {
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalArrangement = Arrangement.spacedBy(8.dp)
                                     ) {
-                                        items(4) {
-                                            PlayableCard(
-                                                title = "Item Title",
-                                                subtitle = "Subtitle",
-                                                imageURL = "https://placehold.co/600x400"
-                                            )
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(180.dp)
+                                                .padding(horizontal = 16.dp)
+                                        )
+                                        LazyRow(
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                            contentPadding = PaddingValues(horizontal = 16.dp)
+                                        ) {
+                                            items(4) {
+                                                PlayableCard(
+                                                    title = "Item Title",
+                                                    subtitle = "Subtitle",
+                                                    imageURL = "https://placehold.co/600x400"
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -328,6 +364,15 @@ private fun HomeContent(
                     }
                 }
 
+                if (recentLikedTracks.isNotEmpty()) {
+                    item {
+                        HomeLikedTracksSection(
+                            tracks = recentLikedTracks,
+                            onSeeAll = onOpenLikedTracks
+                        )
+                    }
+                }
+
                 if (state.genres.isNotEmpty()) {
                     item {
                         GenreTabs(
@@ -340,7 +385,34 @@ private fun HomeContent(
 
                 val currentSections = state.selectedGenreId?.let { state.browseSections[it] }
 
-                if (currentSections == null) {
+                if (state.selectedGenreId == null && state.featuredItems.isEmpty() && recentLikedTracks.isEmpty()) {
+                    item {
+                        if (authState.loginRequired) {
+                            LoginRequiredDisplay(
+                                pluginName = authState.pluginName,
+                                onLogin = onLogin,
+                                isLoggingIn = authState.isLoggingIn,
+                                modifier = Modifier.padding(vertical = 48.dp)
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 48.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                MillenniumButton(onClick = onRetry) {
+                                    Text(
+                                        text = stringResource(Res.string.common_retry),
+                                        singleLine = true,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
+                } else if (state.selectedGenreId != null && currentSections == null) {
                     item {
                         SkeletonTree(true) {
                             Column(
@@ -368,7 +440,7 @@ private fun HomeContent(
                             }
                         }
                     }
-                } else {
+                } else if (currentSections != null) {
                     items(currentSections) { section ->
                         HomeSection(
                             title = section.title,
@@ -410,6 +482,61 @@ private fun HomeContent(
             }
         }
 
+    }
+}
+
+@Composable
+private fun HomeLikedTracksSection(
+    tracks: List<MetadataTrack>,
+    onSeeAll: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val rowState = rememberLazyListState()
+    val header = AppComponents.slot(ScreensSlots.SectionHeader)[AppState.Default]
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(header.spacing)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = header.horizontalPadding),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = stringResource(Res.string.media_liked_tracks),
+                style = header.titleStyle,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = stringResource(Res.string.search_see_all),
+                style = AppTheme.typography.labelLarge,
+                color = AppTheme.colors.primary,
+                singleLine = true,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(onClick = onSeeAll)
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+            )
+        }
+
+        LazyRow(
+            state = rowState,
+            modifier = Modifier.dragScrollable(rowState),
+            contentPadding = PaddingValues(horizontal = header.horizontalPadding),
+            horizontalArrangement = Arrangement.spacedBy(header.itemSpacing),
+            verticalAlignment = Alignment.Top
+        ) {
+            items(tracks, key = { it.id }) { track ->
+                TrackCard(track = track)
+            }
+        }
     }
 }
 
@@ -489,7 +616,9 @@ private fun GenreTabs(
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
                     ),
                     color = if (isSelected) AppTheme.colors.onPrimary else AppTheme.colors.onSurface,
-                    maxLines = 1
+                    singleLine = true,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }

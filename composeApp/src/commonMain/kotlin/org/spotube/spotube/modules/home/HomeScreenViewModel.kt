@@ -24,8 +24,10 @@ import org.spotube.plugin_interfaces.plugin_apis.metadata.browse.MetadataBrowseI
 import org.spotube.plugin_interfaces.plugin_apis.metadata.browse.MetadataBrowseSection
 import org.spotube.plugin_interfaces.plugin_apis.metadata.common.PaginationResult
 import org.spotube.plugin_interfaces.plugin_apis.metadata.common.PaginationStrategy
+import org.spotube.plugin_interfaces.plugin_apis.metadata.track.MetadataTrack
 import org.spotube.spotube.core.di.injectLogger
 import org.spotube.spotube.modules.plugin.PluginManager
+import org.spotube.spotube.modules.saved_tracks.SavedTracksRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -76,12 +78,17 @@ sealed interface HomeScreenState {
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeScreenViewModel(
-    private val repository: HomeScreenRepository, private val pluginManager: PluginManager
+    private val repository: HomeScreenRepository,
+    private val pluginManager: PluginManager,
+    private val savedTracksRepository: SavedTracksRepository
 ) : ViewModel(), KoinComponent {
     private val logger by injectLogger<HomeScreenViewModel>()
 
     private val state = MutableStateFlow<HomeScreenState>(HomeScreenState.Loading)
     val uiState = state.asStateFlow()
+
+    private val _recentLikedTracks = MutableStateFlow<List<MetadataTrack>>(emptyList())
+    val recentLikedTracks: StateFlow<List<MetadataTrack>> = _recentLikedTracks.asStateFlow()
 
     init {
         viewModelScope.launch {
@@ -92,10 +99,26 @@ class HomeScreenViewModel(
                     loadInitialData()
                 }
         }
+        viewModelScope.launch {
+            savedTracksRepository.libraryChanges.collect {
+                loadRecentLikedTracks()
+            }
+        }
+    }
+
+    private suspend fun loadRecentLikedTracks() {
+        val tracks = runCatching {
+            savedTracksRepository
+                .getSavedTracks(PaginationStrategy.Offset(0, 15))
+                ?.items
+                .orEmpty()
+        }.getOrDefault(emptyList())
+        _recentLikedTracks.value = tracks
     }
 
     private suspend fun loadInitialData() = runCatching {
         state.value = HomeScreenState.Loading
+        repository.invalidateCaches()
         val featuredItems = repository.featuredItems() ?: emptyList()
         val genres = repository.genres() ?: emptyList()
         val firstGenreId = genres.firstOrNull()?.id
@@ -164,6 +187,7 @@ class HomeScreenViewModel(
     fun refresh() {
         viewModelScope.launch {
             repository.invalidateCaches()
+            savedTracksRepository.invalidateCaches()
             loadInitialData()
         }
     }

@@ -17,7 +17,6 @@
 
 package org.spotube.spotube.core.ui.theming.engine
 
-import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -32,7 +31,6 @@ import okio.FileSystem
 import okio.Path
 import okio.Path.Companion.toPath
 import okio.SYSTEM
-import spotube.composeapp.generated.resources.Res
 
 /**
  * How an incoming theme package relates to the installed theme with the same id, like the plugin manager's
@@ -99,10 +97,8 @@ class ThemePackageRepository(private val dataDir: String, private val cacheDir: 
     private val _installed = MutableStateFlow<List<LoadedTheme>>(emptyList())
     val installed: StateFlow<List<LoadedTheme>> = _installed.asStateFlow()
 
-    /** The bundled Modern theme (`builtin:modern`); no package, nothing to install or remove. */
-    @Volatile
-    var modern: LoadedTheme = BuiltInThemes.loadModern(cacheDir)
-        private set
+    /** The bundled Gem Music theme (`builtin:modern`); pure vector icons, nothing to install or remove. */
+    val modern: LoadedTheme = BuiltInThemes.loadModern(cacheDir)
 
     /** The theme to apply for the selected id: a built-in one, an installed one, or null for the plain Millennium look. */
     fun themeFor(selectedId: String?, installed: List<LoadedTheme>): LoadedTheme? = when {
@@ -121,12 +117,6 @@ class ThemePackageRepository(private val dataDir: String, private val cacheDir: 
     }
 
     private suspend fun loadInstalled() = withContext(Dispatchers.Default) {
-        runCatching { Res.readBytes("files/phosphor.ttf") }
-            .onFailure { println("[theme] failed to load phosphor.ttf: ${it.message}") }
-            .getOrNull()
-            ?.let { fontBytes ->
-                modern = BuiltInThemes.loadModern(cacheDir, fontBytes)
-            }
         val loaded = ArrayList<LoadedTheme>()
         if (fs.exists(root)) {
             for (dir in fs.list(root)) {

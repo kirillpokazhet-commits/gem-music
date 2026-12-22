@@ -597,11 +597,11 @@ fun AppExpandedPlayer(
                 ) {
                     Text(
                         text = formatPlayerTime(playerUiState.position),
-                        style = transport.timeStyle
+                        style = transport.timeStyle.copy(fontFeatureSettings = "tnum")
                     )
                     Text(
                         text = formatPlayerTime(playerUiState.displayDuration),
-                        style = transport.timeStyle
+                        style = transport.timeStyle.copy(fontFeatureSettings = "tnum")
                     )
                 }
                 Row(

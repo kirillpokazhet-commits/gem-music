@@ -83,7 +83,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.spotube.spotube.core.audioplayer.AudioPlayerInterface
 
-internal val FloatingPlayerContentHeight = 66.dp
+internal val FloatingPlayerContentHeight = 68.dp
 internal val FloatingPlayerBottomBleed = 0.dp
 private val FloatingPlayerBottomGap = 6.dp
 
@@ -281,7 +281,7 @@ internal fun FloatingPlayerContent(
                         MillenniumIconButton(
                             onClick = onPlayPause,
                             enabled = playerUiState.queue.isNotEmpty(),
-                            modifier = Modifier.size(42.dp),
+                            modifier = Modifier.size(44.dp),
                             style = MillenniumIconButtonStyle.Quiet
                         ) {
                             AppIcon(
@@ -295,7 +295,7 @@ internal fun FloatingPlayerContent(
                             MillenniumIconButton(
                                 onClick = onSkipNext,
                                 enabled = canSkip,
-                                modifier = Modifier.size(42.dp),
+                                modifier = Modifier.size(44.dp),
                                 style = MillenniumIconButtonStyle.Quiet
                             ) {
                                 AppIcon(

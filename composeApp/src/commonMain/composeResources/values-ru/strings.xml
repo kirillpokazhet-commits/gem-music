@@ -1140,7 +1140,7 @@
     <string name="settings_theme_accent_label">Акцентный цвет</string>
     <string name="settings_theme_builtin_description">Классический стиль Millennium: глянцевые кнопки и объёмные поверхности.</string>
     <string name="settings_theme_modern_name">Gem Music</string>
-    <string name="settings_theme_modern_description">Глубокая тёмная матовая тема с розовыми акцентами Gem и иконками Phosphor.</string>
+    <string name="settings_theme_modern_description">Глубокая тёмная матовая тема с розовыми акцентами Gem и чёткими векторными иконками.</string>
     <string name="settings_theme_customize">Настроить</string>
     <string name="settings_theme_customize_reset">Сбросить</string>
     <string name="settings_theme_customize_unselected">Выберите эту тему, чтобы увидеть изменения. Настройки всё равно сохраняются.</string>

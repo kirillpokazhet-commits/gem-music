@@ -33,33 +33,13 @@ object BuiltInThemes {
 
     private val modern: ThemePackage by lazy { ThemePackage(MODERN_JSON, emptyMap()) }
 
-    /** Parses the Gem Music built-in theme; uses bundled Phosphor Regular icon font when bytes are provided. */
-    fun loadModern(cacheDir: String, phosphorFontBytes: ByteArray? = null): LoadedTheme {
-        if (phosphorFontBytes != null) {
-            val jsonWithAssets = MODERN_JSON.replaceFirst(
-                "\"parameters\": {",
-                "\"assets\": " + PHOSPHOR_ASSETS_JSON + ",\n\n  \"parameters\": {"
-            )
-            val pkg = ThemePackage(jsonWithAssets, mapOf("fonts/phosphor.ttf" to phosphorFontBytes))
-            val loaded = requireNotNull(loadTheme(pkg, cacheDir, LinkedHashSet())) { "built-in Gem Music theme is invalid" }
-            val fallbackIcons = lucideIconReplacements.mapValues { ThemeIcon.Vector(it.value) }
-            val mergedIcons = LinkedHashMap<String, ThemeIcon>(fallbackIcons).apply { putAll(loaded.assets.icons) }
-            return LoadedTheme(
-                doc = loaded.doc,
-                assets = ThemeAssets(fontFamilies = loaded.assets.fontFamilies, icons = mergedIcons),
-                problems = loaded.problems,
-                usesItemContext = loaded.usesItemContext,
-                usesLiveContext = loaded.usesLiveContext,
-                fontFileCount = loaded.fontFileCount,
-                iconCount = loaded.iconCount,
-                packageBytes = loaded.packageBytes,
-            )
-        }
-        val base = requireNotNull(loadTheme(modern, cacheDir, LinkedHashSet())) { "built-in Modern theme is invalid" }
+    /** Parses the Gem Music built-in theme with crisp Lucide / solid vector icons. */
+    fun loadModern(cacheDir: String): LoadedTheme {
+        val base = requireNotNull(loadTheme(modern, cacheDir, LinkedHashSet())) { "built-in Gem Music theme is invalid" }
         val icons = lucideIconReplacements.mapValues { ThemeIcon.Vector(it.value) }
         return LoadedTheme(
             doc = base.doc, assets = ThemeAssets(icons = icons), problems = base.problems,
-            usesItemContext = base.usesItemContext, usesLiveContext = base.usesLiveContext, fontFileCount = 0, iconCount = 0, packageBytes = base.packageBytes,
+            usesItemContext = base.usesItemContext, usesLiveContext = base.usesLiveContext, fontFileCount = 0, iconCount = icons.size, packageBytes = base.packageBytes,
         )
     }
 }
@@ -118,7 +98,11 @@ internal const val MODERN_JSON = """
     "surfaceBg": { "type": "color", "value": { "light": "#f3f3f6", "dark": "#1a1a1f" } },
     "fg":        { "type": "color", "value": { "light": "#09090b", "dark": "#f5f5f7" } },
     "muted":     { "type": "color", "value": { "light": "#f4f4f5", "dark": "#222227" } },
-    "mutedFg":   { "type": "color", "value": { "light": "#71717a", "dark": "#9696a0" } },
+    "mutedFg":   { "type": "color", "value": { "light": "#63636e", "dark": "#a6a6b0" } },
+    "groupLabelFg": { "type": "color", "value": { "light": "#52525b", "dark": "#b4b4be" } },
+    "selectedBg":   { "type": "color", "value": { "light": "#ececf0", "dark": "#23232a" } },
+    "sliderThumb":  { "type": "color", "default": "#ffffff" },
+    "sliderThumbBorder": { "type": "color", "value": { "light": "#d4d4d8", "dark": "#00000000" } },
     "border":    { "type": "color", "value": { "light": "#e4e4e7", "dark": "#26262d" } },
     "subtleBorder": { "type": "color", "value": { "light": "#00000014", "dark": "#ffffff12" } },
     "primary":   { "type": "color", "value": ["match", "{params.accent}", {
@@ -235,7 +219,7 @@ internal const val MODERN_JSON = """
         "trackHeight": 4, "thumbSize": 12, "activeThumbSize": 16, "touchTargetHeight": 32,
         "trackInnerGlowColor": "{vars.none}", "trackBottomRimColor": null,
         "activeTrackBackground": "{vars.primary}", "activeTrackShape": "pill", "activeTrackGlowColor": "{vars.none}",
-        "thumbBackground": "{vars.primary}", "thumbBorderColor": "{vars.none}", "thumbBorderWidth": 0, "thumbShape": "pill",
+        "thumbBackground": "{vars.sliderThumb}", "thumbBorderColor": "{vars.sliderThumbBorder}", "thumbBorderWidth": 1, "thumbShape": "pill",
         "thumbGlowColor": "{vars.none}", "thumbBottomRimColor": null, "thumbElevation": 0,
         "trackInteractionOverlay": "{vars.none}", "thumbInteractionOverlay": "{vars.none}"
       },
@@ -458,15 +442,15 @@ internal const val MODERN_JSON = """
         "main": {
           "base": {
             "background": "{vars.panelBg}", "foreground": "{vars.fg}", "shape": "rect", "borderWidth": 0, "shadowElevation": 0,
-            "minimumHeight": 62, "contentPadding": [8, 6], "itemSpacing": 4,
+            "minimumHeight": 64, "contentPadding": [8, 6], "itemSpacing": 4,
             "overlayBrush": ["linear", 180, ["{vars.subtleBorder}", 0], ["{vars.subtleBorder}", 0.015], ["#00000000", 0.015], ["#00000000", 1]]
           }
         },
         "item": {
           "base": {
-            "background": "{vars.none}", "foreground": "{vars.mutedFg}", "shape": "{vars.r}", "minimumHeight": 50, "iconSize": 24, "borderWidth": 0, "borderColor": "{vars.none}",
+            "background": "{vars.none}", "foreground": "{vars.mutedFg}", "shape": "{vars.r}", "minimumHeight": 52, "iconSize": 24, "iconLabelSpacing": 4, "borderWidth": 0, "borderColor": "{vars.none}",
             "shadowElevation": 0, "innerGlowColor": "{vars.none}", "bottomRimColor": null, "orbColor": null, "overlayBrush": "{vars.none}",
-            "hoverScale": 1, "pressedScale": 1, "labelStyle": { "fontSize": 11, "fontWeight": 500 }
+            "hoverScale": 1, "pressedScale": 1, "labelStyle": { "fontSize": 12, "lineHeight": 16, "fontWeight": 500 }
           },
           "states": {
             "hovered":  { "background": "{vars.wash}", "foreground": "{vars.fg}" },
@@ -491,23 +475,27 @@ internal const val MODERN_JSON = """
         "footer": { "base": { "background": "{vars.none}", "dividerColor": "{vars.subtleBorder}", "dividerWidth": 1, "dividerHighlightColor": "{vars.none}" } },
         "group": {
           "base": {
-            "labelForeground": "{vars.mutedFg}", "labelHoveredBackground": "{vars.muted}", "labelFocusedBackground": "{vars.muted}", "labelPressedBackground": "{vars.muted}",
+            "labelStyle": { "fontSize": 12, "lineHeight": 16, "fontWeight": 600 }, "labelForeground": "{vars.groupLabelFg}",
+            "labelMinimumHeight": 30, "labelPadding": [10, 6],
+            "labelHoveredBackground": "{vars.muted}", "labelFocusedBackground": "{vars.muted}", "labelPressedBackground": "{vars.muted}",
             "labelBorderColor": "{vars.none}", "labelBorderWidth": 0, "labelInnerGlowColor": "{vars.none}", "labelShape": "{vars.r}", "labelOverlayBrush": "{vars.none}",
             "separatorBrush": "{vars.subtleBorder}"
           }
         },
         "item": {
           "base": {
-            "background": "{vars.none}", "foreground": "{vars.fg}", "iconTint": "{vars.mutedFg}", "iconSize": 20, "minimumHeight": 38, "shape": "{vars.r}", "borderWidth": 0, "borderColor": "{vars.none}",
+            "background": "{vars.none}", "foreground": "{vars.fg}", "iconTint": "{vars.mutedFg}", "iconSize": 20, "iconLabelSpacing": 12, "minimumHeight": 40, "contentPadding": [10, 8],
+            "labelStyle": { "fontSize": 14, "lineHeight": 20, "fontWeight": 500 },
+            "shape": "{vars.r}", "borderWidth": 0, "borderColor": "{vars.none}",
             "shadowElevation": 0, "innerGlowColor": "{vars.none}", "bottomRimColor": null, "orbColor": null, "overlayBrush": "{vars.none}",
             "hoverScale": 1, "pressedScale": 1, "hoverBackground": "{vars.muted}", "focusBackground": "{vars.muted}", "pressedBackground": "{vars.muted}",
-            "selectedBackground": "{vars.accentTint}", "selectedIndicatorColor": "{vars.none}", "selectedIndicatorBrush": "{vars.none}", "selectedIndicatorWidth": 0
+            "selectedBackground": "{vars.selectedBg}", "selectedIndicatorColor": "{vars.primary}", "selectedIndicatorBrush": "{vars.primary}", "selectedIndicatorWidth": 3
           },
           "states": {
             "hovered":  { "background": "{vars.muted}", "iconTint": "{vars.fg}" },
             "focused":  { "background": "{vars.muted}", "iconTint": "{vars.fg}", "borderWidth": 2, "borderColor": "{vars.ring}" },
             "pressed":  { "background": "{vars.muted}", "iconTint": "{vars.fg}" },
-            "selected": { "background": "{vars.accentTint}", "foreground": "{vars.primary}", "iconTint": "{vars.primary}", "labelStyle": { "fontWeight": 600 } }
+            "selected": { "background": "{vars.selectedBg}", "foreground": "{vars.fg}", "iconTint": "{vars.primary}", "labelStyle": { "fontWeight": 600 } }
           }
         }
       }
@@ -525,7 +513,7 @@ internal const val MODERN_JSON = """
           }
         },
         "artwork": { "base": { "shape": "{vars.rLg}" } },
-        "info": { "base": { "padding": [2, 8, 2, 4], "spacing": 3, "titleStyle": { "fontSize": 14, "fontWeight": 600 }, "subtitleStyle": { "fontSize": 12, "color": "{vars.mutedFg}" } } }
+        "info": { "base": { "padding": [2, 8, 2, 4], "spacing": 3, "titleStyle": { "fontSize": 14, "lineHeight": 20, "fontWeight": 600 }, "subtitleStyle": { "fontSize": 13, "lineHeight": 18, "color": "{vars.mutedFg}" } } }
       }
     },
 
@@ -556,17 +544,17 @@ internal const val MODERN_JSON = """
             "horizontalMargin": 10, "contentPadding": [10, 0], "progressHeight": 2, "progressSpacing": 8, "controlsSpacing": 2
           }
         },
-        "artwork": { "base": { "size": 44, "shape": "{vars.rSm}", "background": "{vars.muted}", "spacing": 10 } },
-        "info": { "base": { "titleStyle": { "fontSize": 14, "fontWeight": 600 }, "subtitleStyle": { "fontSize": 12, "color": "{vars.mutedFg}" } } }
+        "artwork": { "base": { "size": 46, "shape": "{vars.rSm}", "background": "{vars.muted}", "spacing": 10 } },
+        "info": { "base": { "titleStyle": { "fontSize": 15, "lineHeight": 20, "fontWeight": 600 }, "subtitleStyle": { "fontSize": 13, "lineHeight": 18, "color": "{vars.mutedFg}" } } }
       }
     },
 
     "largePlayer": {
       "variants": {
         "root": { "base": { "tint": "{vars.panelBg}", "contentPadding": [16, 10] } },
-        "artwork": { "base": { "size": 48, "shape": "{vars.rSm}", "background": "{vars.muted}", "spacing": 12 } },
-        "info": { "base": { "titleStyle": { "fontSize": 14, "fontWeight": 600 }, "artistStyle": { "fontSize": 12, "color": "{vars.mutedFg}" }, "heartSpacing": 6 } },
-        "transport": { "base": { "activeTint": "{vars.primary}", "inactiveTint": "{vars.mutedFg}", "volumeWidthFraction": 0.42 } }
+        "artwork": { "base": { "size": 52, "shape": "{vars.rSm}", "background": "{vars.muted}", "spacing": 12 } },
+        "info": { "base": { "titleStyle": { "fontSize": 15, "lineHeight": 20, "fontWeight": 600 }, "artistStyle": { "fontSize": 13, "lineHeight": 18, "color": "{vars.mutedFg}" }, "heartSpacing": 8 } },
+        "transport": { "base": { "timeStyle": { "fontSize": 12, "lineHeight": 16, "color": "{vars.mutedFg}" }, "activeTint": "{vars.primary}", "inactiveTint": "{vars.mutedFg}", "volumeWidthFraction": 0.42 } }
       }
     },
 
@@ -574,8 +562,8 @@ internal const val MODERN_JSON = """
       "variants": {
         "root": { "base": { "contentPadding": [20, 0], "topSpacing": 4 } },
         "artwork": { "base": { "widthFraction": 0.88, "shape": "{vars.rXl}", "background": "{vars.surfaceBg}", "padding": [0, 16, 0, 24] } },
-        "info": { "base": { "rowPadding": [0, 0], "titleStyle": { "fontSize": 22, "fontWeight": 700 }, "artistStyle": { "fontSize": 16, "color": "{vars.mutedFg}" } } },
-        "transport": { "base": { "seekPadding": [0, 20, 0, 0], "timePadding": [0, 4, 0, 0], "controlsPadding": [0, 18, 0, 14], "playIconSize": 32, "activeTint": "{vars.primary}", "inactiveTint": "{vars.mutedFg}" } },
+        "info": { "base": { "rowPadding": [0, 0], "titleStyle": { "fontSize": 22, "lineHeight": 28, "fontWeight": 700 }, "artistStyle": { "fontSize": 16, "lineHeight": 22, "color": "{vars.mutedFg}" } } },
+        "transport": { "base": { "seekPadding": [0, 20, 0, 0], "timePadding": [0, 4, 0, 0], "timeStyle": { "fontSize": 13, "lineHeight": 18, "color": "{vars.mutedFg}" }, "controlsPadding": [0, 18, 0, 14], "playIconSize": 30, "activeTint": "{vars.primary}", "inactiveTint": "{vars.mutedFg}" } },
         "lyrics": { "base": { "shadowElevation": 0 } }
       }
     },
@@ -601,7 +589,7 @@ internal const val MODERN_JSON = """
           "states": {
             "selected": {
               "titleStyle": { "fontWeight": 600, "color": "{vars.primary}" },
-              "selectedBackground": ["alpha", "{vars.primary}", 0.10]
+              "selectedBackground": "{vars.selectedBg}"
             }
           }
         }

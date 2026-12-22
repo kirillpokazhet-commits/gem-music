@@ -413,9 +413,9 @@ fun AppLargePlayer(
                     ) {
                         Text(
                             text = formatPlayerTime(playerUiState.position),
-                            style = transport.timeStyle,
+                            style = transport.timeStyle.copy(fontFeatureSettings = "tnum"),
                             textAlign = TextAlign.End,
-                            modifier = Modifier.widthIn(min = 38.dp)
+                            modifier = Modifier.widthIn(min = 40.dp)
                         )
                         MillenniumSlider(
                             value = seekProgress,
@@ -433,9 +433,9 @@ fun AppLargePlayer(
                         )
                         Text(
                             text = formatPlayerTime(playerUiState.displayDuration),
-                            style = transport.timeStyle,
+                            style = transport.timeStyle.copy(fontFeatureSettings = "tnum"),
                             textAlign = TextAlign.Start,
-                            modifier = Modifier.widthIn(min = 38.dp)
+                            modifier = Modifier.widthIn(min = 40.dp)
                         )
                     }
                 }
@@ -443,7 +443,7 @@ fun AppLargePlayer(
                 // Right: single clean row with volume, queue, lyrics, audio output and more options.
                 Row(
                     modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp, Alignment.End),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     MillenniumIconButton(

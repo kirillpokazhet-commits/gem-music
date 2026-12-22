@@ -116,36 +116,39 @@ data class AppColors(
 )
 
 /** Maps Millennium's semantic palette onto the app's role names. */
-fun appColorsFrom(m: MillenniumColors): AppColors = AppColors(
-    primary = m.accent,
-    onPrimary = m.onAccent,
-    primaryContainer = m.raised,
-    onPrimaryContainer = m.text,
-    secondary = m.accent,
-    onSecondary = m.onAccent,
-    secondaryContainer = m.raised,
-    onSecondaryContainer = m.text,
-    tertiaryContainer = m.raised,
-    onTertiaryContainer = m.text,
-    background = m.background,
-    onBackground = m.text,
-    surface = m.surface,
-    onSurface = m.text,
-    surfaceVariant = m.inset,
-    onSurfaceVariant = m.muted,
-    surfaceContainer = m.surface,
-    surfaceContainerHigh = m.raised,
-    surfaceContainerHighest = m.raised,
-    inverseSurface = m.text,
-    inverseOnSurface = m.background,
-    outline = m.border,
-    outlineVariant = m.border,
-    error = m.danger,
-    onError = m.background,
-    errorContainer = m.danger.copy(alpha = 0.16f),
-    onErrorContainer = m.danger,
-    scrim = m.scrim
-)
+fun appColorsFrom(m: MillenniumColors): AppColors {
+    val isLight = m.background.luminance() > 0.5f
+    return AppColors(
+        primary = m.accent,
+        onPrimary = m.onAccent,
+        primaryContainer = m.raised,
+        onPrimaryContainer = m.text,
+        secondary = m.accent,
+        onSecondary = m.onAccent,
+        secondaryContainer = m.raised,
+        onSecondaryContainer = m.text,
+        tertiaryContainer = m.raised,
+        onTertiaryContainer = m.text,
+        background = m.background,
+        onBackground = m.text,
+        surface = m.surface,
+        onSurface = m.text,
+        surfaceVariant = m.inset,
+        onSurfaceVariant = m.muted,
+        surfaceContainer = m.surface,
+        surfaceContainerHigh = m.raised,
+        surfaceContainerHighest = m.raised,
+        inverseSurface = m.text,
+        inverseOnSurface = m.background,
+        outline = m.border,
+        outlineVariant = m.border,
+        error = m.danger,
+        onError = m.background,
+        errorContainer = if (isLight) Color(0xFFFEE2E2) else Color(0xFF2D1619),
+        onErrorContainer = if (isLight) Color(0xFF991B1B) else Color(0xFFFECACA),
+        scrim = m.scrim
+    )
+}
 
 /** Named text styles used by the app, independent of Material typography. */
 @Immutable
@@ -189,7 +192,7 @@ val AppDefaultTypography = AppTypography(
     bodySmall = style(12, 16),
     labelLarge = style(14, 20, FontWeight.Medium),
     labelMedium = style(12, 16, FontWeight.Medium),
-    labelSmall = style(11, 16, FontWeight.Medium)
+    labelSmall = style(12, 16, FontWeight.Medium)
 )
 
 /** Corner shapes used by the app. */

@@ -212,7 +212,9 @@ class PluginManager(
                     // and always point selections at the resolved plugin entry.
                     val selectedPlugins = res.selectedPlugins.ifEmpty { defaultSelectedPlugins }
                         .mapNotNull { (ability, selected) ->
-                            val plugin = resolvedPluginsById[selected.id] ?: return@mapNotNull null
+                            val plugin = resolvedPluginsById[selected.id]
+                                ?: builtInPluginById(selected.id)
+                                ?: return@mapNotNull null
                             if (ability in plugin.abilities) ability to plugin else null
                         }
                         .toMap()
@@ -257,9 +259,16 @@ class PluginManager(
                         } else {
                             logger.d { "ziplineServices: creating service for ${plugin.name} (${plugin.id})" }
                             val service = createService(plugin)
-                            ziplineServices[ability] = service
-                            ziplineServicesByPluginID[plugin.id] = service
-                            service.start()
+                            try {
+                                service.start()
+                                ziplineServices[ability] = service
+                                ziplineServicesByPluginID[plugin.id] = service
+                            } catch (e: kotlinx.coroutines.CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                logger.e(e) { "ziplineServices: failed to start ${plugin.name} (${plugin.id}); continuing with remaining plugins" }
+                                runCatching { service.stop() }
+                            }
                         }
                     }
                     emit(ziplineServices)

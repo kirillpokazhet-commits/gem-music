@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -481,13 +482,18 @@ private fun LibrarySourceFilterMenu(
                     padding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                     style = if (active) MillenniumButtonStyle.Primary else MillenniumButtonStyle.Secondary
                 ) {
-                    AppIcon(Iconsax.IconsaxFilterSearch, null, modifier = Modifier.size(16.dp))
-                    Text(
-                        stringResource(state.sourceFilter.labelResource),
-                        singleLine = true,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        AppIcon(Iconsax.IconsaxFilterSearch, null, size = 18.dp)
+                        Text(
+                            stringResource(state.sourceFilter.labelResource),
+                            singleLine = true,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             } else {
                 MillenniumIconButton(

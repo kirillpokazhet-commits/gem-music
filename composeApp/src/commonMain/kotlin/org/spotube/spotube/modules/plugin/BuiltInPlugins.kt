@@ -27,7 +27,7 @@ val NEWPIPE_YOUTUBE_BUILT_IN_PLUGIN = PluginEntry(
     version = "0.1.0",
     apiVersion = PLUGIN_API_VERSION,
     description = "NewPipe's YouTube plugin for fetching audio streams.",
-    author = "Gem Music",
+    author = "Spotube Team",
     capabilities = listOf(
         PluginCapability.NETWORK_REQUESTS,
         PluginCapability.PERSISTENT_STORAGE
@@ -42,7 +42,7 @@ val LRCLIB_BUILT_IN_PLUGIN = PluginEntry(
     version = "0.1.0",
     apiVersion = PLUGIN_API_VERSION,
     description = "LRCLib Lyrics plugin for fetching lyrics.",
-    author = "Gem Music",
+    author = "Spotube Team",
     capabilities = listOf(
         PluginCapability.NETWORK_REQUESTS),
     abilities = listOf(PluginAbility.LYRICS),
@@ -69,9 +69,23 @@ fun builtInPluginLogo(plugin: PluginEntry): DrawableResource? = when (plugin.id)
 private val BUILT_IN_PLUGIN_IDS = BUILT_IN_PLUGINS.mapTo(HashSet()) { it.id }
 
 /**
- * Whether this is one of [BUILT_IN_PLUGINS]. Matches by [PluginEntry.id], not by equality:
- * an entry saved by an older app version can differ from the current built-in definition
- * (version, description, new fields) and must still count as built-in.
+ * Legacy IDs from a build where built-in plugins briefly used author `"Gem Music"`, which
+ * changed the `MurmurHash3("$name:$author")` id. Mapping them back keeps saved DataStore state
+ * free of duplicate entries and dangling selections.
+ */
+private val LEGACY_BUILT_IN_BY_ID: Map<String, PluginEntry> = mapOf(
+    NEWPIPE_YOUTUBE_BUILT_IN_PLUGIN.copy(author = "Gem Music").id to NEWPIPE_YOUTUBE_BUILT_IN_PLUGIN,
+    LRCLIB_BUILT_IN_PLUGIN.copy(author = "Gem Music").id to LRCLIB_BUILT_IN_PLUGIN,
+)
+
+/** Returns the canonical built-in entry if [id] matches a current or legacy built-in plugin. */
+internal fun builtInPluginById(id: String): PluginEntry? =
+    BUILT_IN_PLUGINS.firstOrNull { it.id == id } ?: LEGACY_BUILT_IN_BY_ID[id]
+
+/**
+ * Whether this is one of [BUILT_IN_PLUGINS] (including legacy author aliases). Matches by
+ * [PluginEntry.id], not by equality: an entry saved by an older app version can differ from the
+ * current built-in definition (version, description, new fields) and must still count as built-in.
  */
 val PluginEntry.isBuiltIn: Boolean
-    get() = id in BUILT_IN_PLUGIN_IDS
+    get() = id in BUILT_IN_PLUGIN_IDS || id in LEGACY_BUILT_IN_BY_ID

@@ -329,7 +329,10 @@ private fun DefaultAbilityRowContent(
                     style = if (loggedIn) MillenniumButtonStyle.Secondary else MillenniumButtonStyle.Primary) {
                     Text(
                         stringResource(if (loggedIn) Res.string.plugin_action_logout else Res.string.plugin_action_login),
-                        style = AppTheme.typography.labelLarge)
+                        style = AppTheme.typography.labelLarge,
+                        singleLine = true,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis)
                 }
             }
         }
